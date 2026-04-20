@@ -1,0 +1,335 @@
+<div class="new__banner_main__bg">
+<div class="new__banner__img">
+    <div class="new__banner__img_text_col ak__banner__texts__{{section.id}}">
+        <h2>{{ section.settings.heading }}</h2>
+        <p class="sub_heading">{{ section.settings.sub_heading }}</p>
+        <p class="content">
+            {{ section.settings.content }}
+        </p>
+        <div class="new__banner__img_ctas">
+            {% if section.settings.btn_text != blank %}
+                <a href="{{ section.settings.btn_link }}" class="first">
+                    {{ section.settings.btn_text }}
+                </a>
+            {%endif%}
+            {% if section.settings.btn_text2 != blank %}
+                <a href="{{ section.settings.btn_link2 }}" class="second">
+                    {{ section.settings.btn_text2 }}
+                </a>
+            {%endif%}
+        </div>
+    </div>
+    <div class="new__banner__img_img_col">
+        <div class="new__banner__img_img_container">
+            <img src="{{ section.settings.desktop_image | img_url:'master' }}"/>
+        </div>
+    </div>
+</div>
+</div>
+
+
+
+<style>
+    .new__banner_main__bg{
+        max-width: 1728px;
+        margin: 0 auto;
+        background-color: var(--primaryBG);
+        background-image: url("{{ 'dragon-bg.png' | asset_url }}");
+    }
+.new__banner__img{
+    max-width: 1440px;
+    margin: 0 auto;
+    
+    background-size: cover;
+    background-position-y: -90px;
+    background-repeat: no-repeat;
+    background-position-x: center;
+    display: grid;
+    grid-template-columns: 1fr 0.8fr;
+}
+.new__banner__img_text_col{
+    padding: 0 50px 0 110px;
+    margin: auto
+}
+.new__banner__img_text_col h2{
+    font-size: 54px;
+    line-height: 60px;
+    font-weight: 700;
+    margin: 0 0 15px 0;
+}
+.new__banner__img_text_col p.sub_heading{
+    font-size: 32px;
+    line-height: 45px;
+    font-weight: 700;
+    margin: 0 0 15px 0;
+}
+.new__banner__img_text_col p.content{
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 28px;
+    margin: 0 0 80px 0;
+}
+.new__banner__img_text_col a{
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 600;
+    border-radius: 25px;
+    text-decoration: none;
+    padding: 10px 15px;
+}
+.new__banner__img_ctas {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.new__banner__img_img_container {
+    height: 675px;
+    width: 490px;
+    margin: 0 auto;
+}
+.new__banner__img_img_col img{
+    max-width: 100%;
+    height: 100%;
+    max-width: 100%;
+    width: 100%;
+    object-fit: cover;
+}
+
+
+.ak__banner__texts__{{section.id}} h2{
+    color:{{section.settings.heading_clr}};
+}
+.ak__banner__texts__{{section.id}} p.sub_heading{
+    color:{{section.settings.subheading_clr}};
+}
+.ak__banner__texts__{{section.id}} p.content{
+    color:{{section.settings.content_clr}};
+}
+.ak__banner__texts__{{section.id}} a.first{
+    color:{{section.settings.btn_txt_clr}};
+    background:{{section.settings.btn_bg_clr}};
+    border:1px solid {{section.settings.btn_brdr_clr}};
+    transition:all 0.3s;
+}
+.ak__banner__texts__{{section.id}} a.first:hover{
+    color:{{section.settings.btn_txt_clr_hover}};
+    background:{{section.settings.btn_bg_clr_hover}};
+    border:1px solid {{section.settings.btn_brdr_clr_hover}};
+}
+.ak__banner__texts__{{section.id}} a.second{
+    color:{{section.settings.btn_txt_clr2}};
+    background:{{section.settings.btn_bg_clr2}};
+    border:1px solid {{section.settings.btn_brdr_clr2}};
+    transition:all 0.3s;
+}
+.ak__banner__texts__{{section.id}} a.second:hover{
+    color:{{section.settings.btn_txt_clr_hover2}};
+    background:{{section.settings.btn_bg_clr_hover2}};
+    border:1px solid {{section.settings.btn_brdr_clr_hover2}};
+}
+
+@media only screen and (max-width:1100px){
+    .new__banner__img_text_col h2 {
+        font-size: 35px;
+        line-height: 40px;
+    }
+    .new__banner__img_text_col p.sub_heading {
+        font-size: 24px;
+        line-height: 30px;
+    }
+    .new__banner__img_text_col p.content {
+        font-size: 16px;
+        line-height: 24px;
+        margin: 0 0 30px 0;
+    }
+    .new__banner__img_text_col a {
+        font-size: 16px;
+        line-height: 20px;
+        padding: 8px 15px;
+    }
+}
+@media only screen and (max-width:950px){
+    .new__banner__img{
+        grid-template-columns: 1fr;
+        padding-bottom: 40px;
+        text-align: center;
+        padding-top: 40px;
+    }
+    .new__banner__img_text_col {
+        padding: 0 30px;
+        order: 2;
+    }
+    .new__banner__img_img_container {
+        height: 300px;
+        width: 300px;
+    }
+    .new__banner__img_img_col img {
+        max-width: 100%;
+        height: 100%;
+        object-fit: unset;
+        width: auto;
+    }
+    .new__banner__img_ctas {
+        justify-content: center;
+    }
+}
+@media only screen and (max-width:550px){
+    .new__banner__img_text_col h2 {
+        font-size: 30px;
+        line-height: 35px;
+    }
+    .new__video__bg .new__video__text_text_col{
+        margin: 0;
+    }
+}
+</style>
+
+{% schema %}
+{
+  "name": "New Banner Text",
+    "settings": [
+        {
+            "type": "image_picker",
+            "id": "desktop_image",
+            "label": "Image"
+        },
+        {
+            "type": "text",
+            "id": "heading",
+            "default": "Heading",
+            "label": "Heading"
+        },
+        {
+            "type": "text",
+            "id": "sub_heading",
+            "default": "Sub Heading",
+            "label": "Sub Heading"
+        },
+        {
+            "type": "text",
+            "id": "content",
+            "default": "Content",
+            "label": "Content"
+        },
+        {
+            "type": "text",
+            "id": "btn_text",
+            "default": "Shop Now",
+            "label": "Button Text"
+        },
+        {
+            "type": "url",
+            "id": "btn_link",
+            "label": "Button Link"
+        },
+        {
+            "type": "color",
+            "id": "heading_clr",
+            "label": "Heading color",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "subheading_clr",
+            "label": "Sub Heading color",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "content_clr",
+            "label": "Content color",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "btn_txt_clr",
+            "label": "Button Text color",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "btn_bg_clr",
+            "label": "Button Background color",
+            "default": "#ffffff"
+        },
+        {
+            "type": "color",
+            "id": "btn_brdr_clr",
+            "label": "Button Border color",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "btn_txt_clr_hover",
+            "label": "Button Text color on Hover",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "btn_bg_clr_hover",
+            "label": "Button Background color on Hover",
+            "default": "#ffffff"
+        },
+        {
+            "type": "color",
+            "id": "btn_brdr_clr_hover",
+            "label": "Button Border color on Hover",
+            "default": "#000000"
+        },
+        {
+            "type": "text",
+            "id": "btn_text2",
+            "default": "Shop Now",
+            "label": "Button Text 2"
+        },
+        {
+            "type": "url",
+            "id": "btn_link2",
+            "label": "Button Link 2"
+        },
+        {
+            "type": "color",
+            "id": "btn_txt_clr2",
+            "label": "Button Text color",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "btn_bg_clr2",
+            "label": "Button Background color",
+            "default": "#ffffff"
+        },
+        {
+            "type": "color",
+            "id": "btn_brdr_clr2",
+            "label": "Button Border color",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "btn_txt_clr_hover2",
+            "label": "Button Text color on Hover",
+            "default": "#000000"
+        },
+        {
+            "type": "color",
+            "id": "btn_bg_clr_hover2",
+            "label": "Button Background color on Hover",
+            "default": "#ffffff"
+        },
+        {
+            "type": "color",
+            "id": "btn_brdr_clr_hover2",
+            "label": "Button Border color on Hover",
+            "default": "#000000"
+        }
+    ],
+  "presets": [
+     {
+       "name": "New Banner Text",
+       "settings": {
+        }
+     }
+   ]
+}
+{% endschema %}

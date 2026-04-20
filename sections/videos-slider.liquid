@@ -1,0 +1,344 @@
+<section class="customizable-video-section page-width">
+  <div class="video-block">
+    <div class="video-grid">
+      <!-- Video Cards -->
+      {% for video in section.blocks %}
+        <div class="video-instruction">
+          <div class="video-container video-card">
+            <!-- <video
+              id="video-{{ forloop.index }}"
+              class="video-player"
+              src="{{ video.settings.video_url }}"
+              type="video/mp4"
+              playsinline
+            ></video> -->
+            <video id="video" class="video-js" controls preload="auto" data-setup='{}'>
+              <source src="{{ video.settings.video_url }}" type="video/mp4"></source>
+                <p class="vjs-no-js">
+                  To view this video please enable JavaScript, and consider upgrading to a
+                  web browser that
+                  <a href="https://videojs.com/html5-video-support/" target="_blank">
+                  supports HTML5 video
+                  </a>
+                </p>
+            </video>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Mobile Slider -->
+    <div class="video-slider swiper">
+      <div class="swiper-wrapper">
+        {% for video in section.blocks %}
+          <div class="swiper-slide">
+            <!-- <video
+              id="mobile-video-{{ forloop.index }}"
+              class="video-player"
+              src="{{ video.settings.video_url }}"
+              type="video/mp4"
+              playsinline
+            ></video> -->
+           <video id="video" class="video-js video-player my-player" controls preload="auto" data-setup='{}'>
+              <source src="{{ video.settings.video_url }}" type="video/mp4"></source>
+                <p class="vjs-no-js">
+                  To view this video please enable JavaScript, and consider upgrading to a
+                  web browser that
+                  <a href="https://videojs.com/html5-video-support/" target="_blank">
+                  supports HTML5 video
+                  </a>
+                </p>
+            </video>
+          </div>
+        {% endfor %}
+      </div>
+      <!-- Slider Navigation -->
+      <div class="swiper-pagination"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  var player = videojs('my-player');
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Swiper for Mobile
+    const swiper = new Swiper('.video-slider', {
+      slidesPerView: 1.4,
+      centeredSlides: false, // Default to false
+      spaceBetween: 16,
+      breakpoints: {
+        768: {
+          slidesPerView: 1.4, // Adjust for mobile
+        },
+        850: { slidesPerView: 2 },
+        999: { slidesPerView: 3 },
+      },
+      on: {
+        slideChange: function () {
+          this.params.centeredSlides = this.activeIndex !== 0;
+          this.update();
+        },
+      },
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Slider Video Section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "id": "video_url",
+          "type": "url",
+          "label": "Video URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slider Video Section"
+    }
+  ]
+}
+{% endschema %}
+<style>
+  .customizable-video-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .video-block {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .video-card {
+    position: relative;
+    max-width: 300px;
+  }
+
+  .video-slider {
+    display: none;
+    padding-left: 16px;
+  }
+
+  .custom-video-player {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    color: #333;
+  }
+
+  /* Timeline Bar Styling */
+  .video-timeline {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .video-instruction .video-container,
+  .video-instruction video {
+    width: 100%;
+    max-width: 313px;
+  }
+  .video-container {
+    position: relative;
+  }
+  .video-current-time,
+  .video-total-time {
+    position: absolute;
+    font-size: 16px;
+    z-index: 2;
+  }
+
+  .video-current-time {
+    left: 10px;
+  }
+
+  .video-total-time {
+    right: 10px;
+  }
+
+  .timeline-bar {
+    flex: 1;
+    height: 84px;
+    background: #ffffff59;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .timeline-progress {
+    display: block !important;
+    height: calc(100% - 4px);
+    background: #bfbab8;
+    transition: width 0.28s linear;
+  }
+
+  /* Audio Controls Styling */
+  .control-buttons {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 600px;
+    height: 1px;
+  }
+
+  .play-pause-btn {
+    width: 60px;
+    height: 60px;
+    background: #fff;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .slider-volume-container {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    height: 120px;
+    width: 20px;
+    background-color: #fff;
+    position: absolute;
+    top: -125%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+  }
+
+  .volume-container {
+    display: inline-block;
+    position: absolute;
+    right: 25%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .volume-btn {
+    background: #fff;
+    border: none;
+    color: white;
+    font-size: 18px;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .volume-slider {
+    width: 5px;
+    height: 100px;
+    appearance: none;
+    background: linear-gradient(to top, #1a1919 0%, #1a1919 50%, #f5f5f5 50%, #f5f5f5 100%);
+    border-radius: 50px;
+    outline: none;
+    position: relative;
+    cursor: pointer;
+    border: none;
+  }
+
+  .volume-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 0;
+    height: 0;
+  }
+
+  .volume-slider::-moz-range-thumb {
+    width: 0;
+    height: 0;
+    border: none;
+  }
+
+  .volume-slider::-ms-thumb {
+    width: 0;
+    height: 0;
+    border: none;
+  }
+
+  .volume-slider::-webkit-slider-runnable-track {
+    background: transparent;
+    border-radius: 50px;
+  }
+
+  .volume-slider::-moz-range-track {
+    background: transparent;
+    border-radius: 50px;
+  }
+
+  .volume-slider::-ms-track {
+    background: transparent;
+    border-color: transparent;
+    color: transparent;
+    border-radius: 50px;
+  }
+
+  .volume-btn:hover,
+  .play-pause-btn:hover {
+    filter: invert(1);
+  }
+  .slider-volume-container.open {
+    display: flex;
+  }
+
+  @media (max-width: 1225px) {
+    .video-grid {
+      display: none;
+    }
+    .video-slider {
+      display: block;
+      padding-left: 0;
+    }
+    .timeline-progress {
+      height: 100%;
+    }
+    .swiper-slide video {
+      width: 100%;
+      height: auto;
+    }
+  }
+  .video-dimensions {
+    max-width: 313px;
+    max-height: 512px;
+  }
+  .video-js {
+    background-color: #fff !important;
+  }
+</style>

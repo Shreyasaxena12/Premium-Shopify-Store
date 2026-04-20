@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stats Section — Light</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 100px 60px;
+  }
+
+  .stats-section {
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .eyebrow {
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #b08d57;
+    margin-bottom: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .eyebrow::before,
+  .eyebrow::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(176,141,87,0.5));
+  }
+  .eyebrow::before { transform: scaleX(-1); }
+
+  /* ── STAT ROW ── */
+  .stats-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 64px;
+    position: relative;
+  }
+
+  /* Vertical divider */
+  .stat + .stat::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20px;
+    bottom: 20px;
+    width: 1px;
+    background: linear-gradient(to bottom,
+      transparent,
+      rgba(176,141,87,0.25) 25%,
+      rgba(176,141,87,0.25) 75%,
+      transparent);
+  }
+
+  /* ── NUMBER + RINGS WRAPPER ── */
+  .num-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 240px;
+    height: 200px;
+    margin-bottom: 28px;
+  }
+
+  /* Concentric golden rings */
+  .ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(176,141,87,0.18);
+    pointer-events: none;
+  }
+  .ring-1 { width: 220px; height: 220px; border-color: rgba(176,141,87,0.10); }
+  .ring-2 { width: 178px; height: 178px; border-color: rgba(176,141,87,0.16); }
+  .ring-3 { width: 138px; height: 138px; border-color: rgba(176,141,87,0.22); }
+
+  /* Radial glow behind number */
+  .glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      rgba(176,141,87,0.13) 0%,
+      rgba(176,141,87,0.05) 50%,
+      transparent 72%);
+    pointer-events: none;
+  }
+
+  /* The number */
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(88px, 12vw, 130px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: transparent;
+    background: linear-gradient(165deg, #1c1814 15%, #b08d57 65%, #8a6a38 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+    z-index: 1;
+  }
+  .stat-num sup {
+    font-size: 0.36em;
+    vertical-align: super;
+    line-height: 0;
+    margin-left: 2px;
+  }
+
+  /* ── FREQUENCY BARS ── */
+  .freq {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin-bottom: 20px;
+  }
+  .freq span {
+    display: block;
+    width: 2px;
+    border-radius: 2px;
+    background: #b08d57;
+    opacity: 0.45;
+  }
+  .freq span:nth-child(1) { height:  7px; }
+  .freq span:nth-child(2) { height: 15px; }
+  .freq span:nth-child(3) { height: 22px; }
+  .freq span:nth-child(4) { height: 13px; }
+  .freq span:nth-child(5) { height: 19px; }
+  .freq span:nth-child(6) { height: 10px; }
+  .freq span:nth-child(7) { height: 16px; }
+  .freq span:nth-child(8) { height:  7px; }
+
+  /* ── DESCRIPTION ── */
+  .stat-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: #6a5e54;
+    line-height: 1.7;
+    max-width: 210px;
+    margin: 0 auto;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── ENTRANCE ANIMATION ── */
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .stat {
+    animation: riseIn 0.65s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .stat:nth-child(2) { animation-delay: 0.12s; }
+</style>
+</head>
+<body>
+
+<section class="stats-section">
+
+  <div class="eyebrow">Verified customer results</div>
+
+  <div class="stats-row">
+
+    <div class="stat">
+      <div class="num-wrap">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="glow"></div>
+        <div class="stat-num">92<sup>%</sup></div>
+      </div>
+      <div class="freq">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <p class="stat-desc">of users reported more calm and focus within the first 4 weeks</p>
+    </div>
+
+    <div class="stat">
+      <div class="num-wrap">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="glow"></div>
+        <div class="stat-num">87<sup>%</sup></div>
+      </div>
+      <div class="freq">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <p class="stat-desc">said it deepened their meditation and breathwork sessions</p>
+    </div>
+
+  </div>
+
+</section>
+
+</body>
+</html>

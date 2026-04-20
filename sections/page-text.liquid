@@ -1,0 +1,49 @@
+<div class="simple-text-section">
+  <div class="container">
+    <div class="simple-text-content">
+      {{ section.settings.text | escape }}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Simple Text Section",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text Content",
+      "default": "Lorem ipsum dolor sit amet consectetur. Est vitae pellentesque velit sit vestibulum velit."
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .simple-text-section {
+    padding: 80px 0;
+    text-align: left;
+  }
+  .simple-text-section .container {
+    margin: 0 auto;
+    padding: 0;
+  }
+  .simple-text-section .simple-text-content {
+    font-size: 22px;
+    line-height: 25px;
+    font-weight: 400;
+    color: #34241A;
+    white-space: pre-line;
+  }
+  @media (max-width: 768px) {
+    .simple-text-section {
+      padding: 30px 7px;
+    }
+    .simple-text-section .simple-text-content {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 16px;
+    }
+  }
+</style>

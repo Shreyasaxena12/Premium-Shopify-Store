@@ -1,0 +1,48 @@
+<div class="video-section">
+  <div class="video-container">
+    <video autoplay muted loop playsinline>
+      <source src="{{ section.settings.video_url }}" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+
+  {% if section.settings.caption %}
+    <p class="video-caption">{{ section.settings.caption }}</p>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Video Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Video URL",
+      "default": "https://cdn.shopify.com/s/files/your-video.mp4"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .video-section {
+    margin: 40px 0;
+    text-align: center;
+    background-color: #f8f8f8;
+  }
+  .video-container video {
+    max-width: 100%;
+    height: auto;
+  }
+  .video-caption {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #555;
+  }
+</style>

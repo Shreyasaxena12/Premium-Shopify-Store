@@ -1,0 +1,280 @@
+<section class="testimonials-slider-section">
+  <div class="page-width">
+    <h2 class="section-title">{{ section.settings.section_title }}</h2>
+    <h2 class="section-description">{{ section.settings.section_description }}</h2>
+    <div class="testimonials-slider swiper-container" data-slider>
+      <div class="swiper-wrapper">
+        {% for block in section.blocks %}
+          <div class="testimonial-card swiper-slide">
+            <div class="top-row">
+              <img src="{{ 'quote.svg' | asset_url }}" alt="quote" class="quote-icon">
+              <p class="testimonial-text">{{ block.settings.testimonial_text }}</p>
+            </div>
+            <div class="testimonial-author">
+              <img src="{{ block.settings.author_image | img_url:'master' }}">
+              <p>{{ block.settings.author_name }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="swiper-button-container">
+      <div class="swiper-button-prev-custom">
+        <img src="{{ 'arrow-sp-left.svg' | asset_url }}" alt="Play" class="play-icon">
+      </div>
+      <div class="swiper-button-next-custom">
+        <img src="{{ 'arrow-sp-right.svg' | asset_url }}" alt="Play" class="play-icon">
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Testimonials Slider",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Real Results, By Real People"
+    },
+    {
+      "type": "text",
+      "id": "section_description",
+      "label": "Section Description (mobile)",
+      "default": "THE ONE HELPS YOU ACHIEVE DEEPER RELAXATION, BETTER SLEEP, AND EMOTIONAL HARMONY, ALL WHILE PROTECTING YOU FROM THE UNSEEN STRESSORS OF MODERN LIFE"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "testimonial_text",
+          "label": "Testimonial Text",
+          "default": "In just a week, I felt calmer and slept deeper"
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Author Name",
+          "default": "William Brown"
+        },
+        {
+          "type": "image_picker",
+          "id": "author_image",
+          "label": "Author Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials Slider"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .testimonials-slider-section {
+    padding: 40px 00px;
+    text-align: center;
+    background: #fff;
+  }
+
+  .testimonials-slider-section .section-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c2c2c;
+    margin-bottom: 30px;
+    text-align: right;
+    text-transform: uppercase;
+  }
+
+  .testimonials-slider-section .section-description {
+    display: none;
+  }
+
+  .testimonials-slider {
+    margin-top: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .testimonial-card {
+    flex: 0 0 33%;
+    max-width: 33%;
+    background: #f8f9fa;
+    padding: 20px;
+    text-align: left;
+    scroll-snap-align: start;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .testimonial-card .top-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .quote-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .testimonial-text {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #333;
+    margin-bottom: 15px;
+  }
+  .testimonial-author {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+  }
+  .testimonial-author img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .testimonial-author p {
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: #2c2c2c;
+  }
+
+  .swiper-button-next-custom,
+  .swiper-button-prev-custom {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    background-color: #fff;
+    border-radius: 50%;
+    height: 48px;
+    width: 48px;
+    cursor: pointer;
+  }
+
+  .swiper-button-next-custom:hover,
+  .swiper-button-prev-custom:hover {
+    background-color: #f3f6f9;
+  }
+  .swiper-button-disabled {
+    opacity: 0.5;
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+  .swiper-button-disabled:hover {
+    filter: none;
+  }
+
+  .swiper-button-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 24px;
+    padding: 32px 0 16px;
+  }
+
+  @media (max-width: 768px) {
+    .testimonial-card {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .swiper-button-container {
+      display: none;
+    }
+  }
+  .testimonials-slider {
+    overflow: hidden;
+    position: relative;
+  }
+
+  .swiper-wrapper {
+    display: flex;
+    transition: transform 0.3s ease-out;
+  }
+
+  .swiper-slide {
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 768px) {
+    .swiper-slide {
+      width: 100%; /* Full-width slides for mobile */
+    }
+
+    .testimonials-slider-section .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 23.48px;
+      letter-spacing: 2px;
+      text-align: left;
+    }
+
+    .testimonials-slider-section .section-description {
+      display: block;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 16.44px;
+      letter-spacing: 1px;
+      text-align: left;
+      color: #22201d;
+      padding: 0;
+      margin-bottom: 30px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Swiper
+    const swiper = new Swiper('.testimonials-slider', {
+      slidesPerView: 1.2,
+      spaceBetween: 16,
+      rewind: true,
+      breakpoints: {
+        768: { slidesPerView: 1.4 },
+        850: { slidesPerView: 2 },
+        999: { slidesPerView: 3 },
+      },
+      navigation: {
+        nextEl: '.swiper-button-next-custom',
+        prevEl: '.swiper-button-prev-custom',
+      },
+      on: {
+        slideChange: function () {
+          // Optional: Dynamically adjust centered slides
+          this.params.centeredSlides = this.activeIndex !== 0;
+          this.update();
+        },
+      },
+    });
+
+    // Custom Button Interaction (Optional, if using Swiper navigation)
+    const prevButton = document.querySelector('.swiper-button-prev-custom');
+    const nextButton = document.querySelector('.swiper-button-next-custom');
+
+    prevButton.addEventListener('click', () => {
+      swiper.slidePrev(); // Move to the previous slide
+    });
+
+    nextButton.addEventListener('click', () => {
+      swiper.slideNext(); // Move to the next slide
+    });
+  });
+</script>

@@ -1,0 +1,264 @@
+<div 
+  class="gallery-container"
+  style="
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <button class="gallery-arrow left" aria-label="Scroll left">
+    <img src="{{ section.settings.left_arrow }}" alt="Left arrow">
+  </button>
+
+  <div class="gallery-wrapper">
+    <div class="gallery" id="infiniteGallery">
+      {% for block in section.blocks %}
+        <div class="gallery-item">
+          <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.alt_text | escape }}">
+        </div>
+      {% endfor %}
+      {% for block in section.blocks %}
+        <div class="gallery-item">
+          <img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.alt_text | escape }}">
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <button class="gallery-arrow right" aria-label="Scroll right">
+    <img src="{{ section.settings.right_arrow }}" alt="Right arrow">
+  </button>
+</div>
+
+<style>
+.gallery-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.gallery-wrapper {
+  overflow: hidden;
+  width: 100%;
+}
+
+.gallery {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  will-change: transform;
+  transform: translateX(0);
+}
+
+.gallery-item {
+  flex-shrink: 0;
+  width: 250px;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-wrapper::-webkit-scrollbar { display: none; }
+.gallery-wrapper { -ms-overflow-style: none; scrollbar-width: none; }
+
+.gallery-arrow {
+  background: none;
+  border: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  cursor: pointer;
+  padding: 0;
+  opacity: 1;
+}
+.gallery-arrow img { width: 32px; height: 32px; display: block; }
+.gallery-arrow.left { left: 10px; }
+.gallery-arrow.right { right: 10px; }
+
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const gallery = document.getElementById('infiniteGallery');
+  const wrapper = gallery.closest('.gallery-wrapper');
+  const leftBtn = document.querySelector('.gallery-arrow.left');
+  const rightBtn = document.querySelector('.gallery-arrow.right');
+
+  const pxPerSecond = 25; 
+  const frameRateMultiplier = 1; 
+  const nudgeDuration = 320; 
+  const resumeDelayAfterManual = 1000;
+
+  const items = Array.from(gallery.children);
+  if (!items.length) return;
+
+  const galleryStyle = getComputedStyle(gallery);
+  const gap = parseFloat(galleryStyle.gap || galleryStyle.columnGap || 20) || 20;
+
+  function ensureSufficientDuplicates() {
+    const singleWidth = computeSingleLoopWidth();
+    if (singleWidth < wrapper.clientWidth * 1.5) {
+      const clones = items.map(i => i.cloneNode(true));
+      clones.forEach(c => gallery.appendChild(c));
+    }
+  }
+
+  function computeSingleLoopWidth() {
+    return gallery.scrollWidth / 2;
+  }
+
+  ensureSufficientDuplicates();
+
+  let singleLoopWidth = computeSingleLoopWidth();
+  let lastTime = performance.now();
+  let rafId = null;
+  let paused = false;
+  let manualTimeout = null;
+  let offset = 0;
+
+  function step(now) {
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    if (!paused) {
+      offset += pxPerSecond * dt * frameRateMultiplier;
+      if (offset >= singleLoopWidth) offset -= singleLoopWidth;
+      gallery.style.transform = `translateX(-${offset}px)`;
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  function start() {
+    if (rafId) cancelAnimationFrame(rafId);
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(step);
+  }
+
+  wrapper.addEventListener('mouseenter', () => { paused = true; });
+  wrapper.addEventListener('mouseleave', () => { paused = false; });
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      singleLoopWidth = computeSingleLoopWidth();
+      offset = offset % singleLoopWidth;
+    }, 120);
+  });
+
+  function nudgeBy(deltaPx, duration = nudgeDuration) {
+    paused = true;
+    const start = performance.now();
+    const startOffset = offset;
+    const targetOffset = (startOffset + deltaPx);
+
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      offset = startOffset + (targetOffset - startOffset) * eased;
+      offset = ((offset % singleLoopWidth) + singleLoopWidth) % singleLoopWidth;
+      gallery.style.transform = `translateX(-${offset}px)`;
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        clearTimeout(manualTimeout);
+        manualTimeout = setTimeout(() => { paused = false; }, resumeDelayAfterManual);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function pixelsForNItems(n = 1) {
+    const firstItem = gallery.querySelector('.gallery-item');
+    if (!firstItem) return 250 * n + gap * (n - 1);
+    const w = firstItem.getBoundingClientRect().width;
+    return (w + gap) * n;
+  }
+
+  leftBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const px = pixelsForNItems(1);
+    nudgeBy(-px);
+  });
+
+  rightBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const px = pixelsForNItems(1);
+    nudgeBy(px);
+  });
+
+  start();
+
+  document.addEventListener('visibilitychange', () => {
+    paused = document.visibilityState === 'hidden';
+    if (!paused) lastTime = performance.now();
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Infinite Scrollable",
+  "settings": [
+    {
+      "type": "text",
+      "id": "left_arrow",
+      "label": "Left arrow icon URL",
+      "default": "https://theonedevice.com/cdn/shop/t/28/assets/icn-arrow-right.svg"
+    },
+    {
+      "type": "text",
+      "id": "right_arrow",
+      "label": "Right arrow icon URL",
+      "default": "https://theonedevice.com/cdn/shop/t/28/assets/icn-arrow-right.svg"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 40,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "alt_text", "label": "Alt Text", "default": "image" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Infinite Gallery",
+      "blocks": [
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" }
+      ]
+    }
+  ]
+}
+{% endschema %}

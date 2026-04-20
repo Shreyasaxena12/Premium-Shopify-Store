@@ -1,0 +1,190 @@
+`
+<div class="new__reviews">
+  <div class="page-width">
+    <h2 class="heading_review">
+      {{ section.settings.heading }}
+    </h2>
+
+    {% for block in section.blocks %}
+      <div class="new_single_review">
+        <div class="new_single_review_container">
+          <div class="review_img">
+            <img src="{{ block.settings.img | img_url:'master' }}">
+          </div>
+          <div class="review_data">
+            <div class="stars">
+              <img src="{{ 'stars.png' | asset_url }}">
+            </div>
+            <div class="review">
+              <p>
+                {{ block.settings.review }}
+              </p>
+            </div>
+            <div class="meta_data">
+              <p class="name">{{ block.settings.name }}</p>
+              <p class="location">{{ block.settings.location }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .new__reviews{
+      margin: 50px 0 100px 0;
+  }
+  h2.heading_review{
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 45px;
+      text-align: center;
+      margin:0 0 50px 0;
+      color: #2C3333;
+  }
+  .new_single_review_container {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      margin-bottom: 50px;
+      align-items: center;
+
+  }
+  .new_single_review_container .review_img {
+      width: 100%;
+  }
+  .new_single_review_container .review_img img {
+      max-width: 100%;
+      width: 100%;
+      border-radius: 50px 0 0 50px;
+  }
+  .new_single_review_container .review_data {
+      background: #F5F5F5;
+      padding: 10px;
+      border-radius: 50px;
+  }
+  .new_single_review_container .review_data .stars img{
+      max-width: 120px;
+  }
+  .new_single_review_container .review p {
+      font-size: 18px;
+      font-weight: 500;
+      margin: 0px 0;
+      line-height: 30px;
+  }
+  .new_single_review_container p.name {
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 0;
+      margin-bottom: 0;
+  }
+  .new_single_review_container p.location {
+      font-size: 14px;
+      font-weight: 500;
+      margin: 0;
+  }
+  .meta_data {
+      position: relative;
+  }
+  .meta_data:after {
+      position: absolute;
+      content: '';
+      width: 135px;
+      height: 1px;
+      background: rgba(116, 105, 99, 1);
+      top: -3px;
+  }
+  @media only screen and (max-width:1050px){
+      .new_single_review_container {
+          grid-template-columns: 1fr;
+      }
+      .new_single_review_container .review_img {
+          width: 300px;
+          margin: 0 auto -20px auto;
+      }
+      .new_single_review_container .review_img img {
+          max-width: 100%;
+          width: 100%;
+          border-radius: 50px 50px 0 0;
+          height: 90%;
+      }
+      .new_single_review_container .review p {
+          font-size: 16px;
+          font-weight: 500;
+          margin: 10px 0;
+          line-height: 25px;
+      }
+      .new_single_review_container p.name {
+          font-size: 16px;
+          font-weight: 600;
+          margin-top: 10px;
+          margin-bottom: -5px;
+      }
+      .new_single_review_container p.location {
+          font-size: 14px;
+          font-weight: 500;
+          margin: 0;
+      }
+  }
+  @media only screen and (max-width:100%){
+      h2.heading_review {
+          font-size: 30px;
+          line-height: 35px;
+          margin: 0 0 20px 0;
+      }
+      .new_single_review_container .review_data {
+          padding: 20px;
+          border-radius: 20px;
+      }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "New Reviews",
+  "settings": [
+        {
+            "type": "text",
+            "id": "heading",
+            "label": "Heading",
+            "default": "What People Say About The One"
+        }
+  ],
+  "blocks": [
+     {
+       "name": "Text",
+       "type": "text",
+       "settings": [
+            {
+                "type": "text",
+                "id": "name",
+                "label": "Name",
+                "default":"Lindsey K."
+            },
+            {
+                "type": "text",
+                "id": "location",
+                "label": "Location",
+                "default":"Los Angeles, CA"
+            },
+            {
+                "type": "richtext",
+                "id": "review",
+                "label": "Review"
+            },
+            {
+                "type": "image_picker",
+                "id": "img",
+                "label": "Image"
+            }
+        ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "New Reviews",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

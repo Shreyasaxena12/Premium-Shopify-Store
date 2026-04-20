@@ -1,0 +1,3180 @@
+{% render 'breadcrumbs' %}
+
+<section
+  id="MainProduct-{{ section.id }}"
+  class="page-width section-{{ section.id }}-padding"
+  data-section="{{ section.id }}"
+>
+  {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+  {{ 'component-accordion.css' | asset_url | stylesheet_tag }}
+  {{ 'component-price.css' | asset_url | stylesheet_tag }}
+  {{ 'component-rte.css' | asset_url | stylesheet_tag }}
+  {{ 'component-slider.css' | asset_url | stylesheet_tag }}
+  {{ 'component-rating.css' | asset_url | stylesheet_tag }}
+  {{ 'component-loading-overlay.css' | asset_url | stylesheet_tag }}
+  {{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
+
+  {%- style -%}
+        .section-{{ section.id }}-padding {
+          padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+          padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+        }
+
+        @media screen and (min-width: 750px) {
+          .section-{{ section.id }}-padding {
+            padding-top: {{ section.settings.padding_top }}px;
+            padding-bottom: {{ section.settings.padding_bottom }}px;
+          }
+        }
+          /* Wrapper block */
+    #cart_attribute_wrapper {
+      margin: 1rem 0;
+      display: flex;
+      flex-direction: column;
+      max-width: 320px;
+    }
+
+    /* Label */
+    #cart_attribute_wrapper label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Input field */
+    #cart_attribute_wrapper input {
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+    /* Input focus */
+    #cart_attribute_wrapper input:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+    /* Error block */
+    #cart_attribute_error{
+  margin-top: 6px;
+  font-size: 12px;
+  color: #e63946;
+  min-height: 16px;
+}
+
+    /* Add-on Products Grid */
+    .addon-products-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin: 1rem 0;
+      max-width: 100%;
+    }
+
+    @media screen and (max-width: 749px) {
+      .addon-products-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .addon-product-card {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+      background: #fff;
+      position: relative;
+    }
+    
+    .addon-product-card * {
+      pointer-events: none;
+    }
+    
+    .addon-product-card input[type="checkbox"] {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    
+    /* Allow inputs and textareas in input wrappers to be interactive */
+    .addon-input-wrapper input,
+    .addon-input-wrapper textarea {
+      pointer-events: auto;
+    }
+
+    .addon-product-card:hover {
+      border: solid 1px #000;
+    }
+
+    .addon-product-card.selected {
+      border: solid 1px #000;
+    }
+
+    .addon-product-card input[type="checkbox"] {
+      margin-top: 0.25rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .addon-product-image {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .addon-product-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .addon-product-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      margin: 0 0 0.25rem 0;
+      line-height: 1.3;
+    }
+
+    .addon-product-price {
+      font-size: 14px;
+      color: #333;
+      margin: 0;
+    }
+
+    .addon-input-wrapper {
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .addon-input-wrapper.visible {
+      display: block;
+    }
+
+    .addon-input-wrapper label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .addon-input-wrapper input,
+    .addon-input-wrapper textarea {
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .addon-input-wrapper input:focus,
+    .addon-input-wrapper textarea:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .addon-input-wrapper textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .char-counter {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .char-counter.warning {
+      color: #e63946;
+    }
+
+    /* Variant Pills with Images (use background image on the label) */
+    .variant-pill--with-image {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 2.5rem !important;
+      position: relative;
+      padding-left: 84px; /* space for the circular image */
+      background-image: var(--variant-pill-bg, none);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .variant-pill-text {
+      white-space: nowrap;
+      display: none; /* hide text since image is shown */
+    }
+
+    /* Tooltip that appears beneath chain color radio pills (hover-only with fade) */
+    .variant-pill--with-image .variant-tooltip {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      top: 100%;
+      margin-top: 10px;
+      background: rgba(0,0,0,0.95);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      font-size: 13px;
+      opacity: 0;
+      visibility: hidden;
+      z-index: 20;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      transition: opacity 220ms ease, transform 220ms ease, visibility 220ms ease;
+      pointer-events: none;
+    }
+
+    /* show only on hover (remove checked/focus triggers) */
+    .variant-pill--with-image:hover .variant-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* White text for black variant option */
+    .product-form__input input[type='radio'] + label[data-option-value="black"] {
+      color: white !important;
+    }
+
+    /* Variant Info Button */
+    .variant-info-button {
+      transition: background-color 0.2s ease;
+    }
+
+    .variant-info-button:hover {
+      background-color: rgba(0,0,0,0.2) !important;
+    }
+
+    /* Chain Size Hover Modal */
+    .chain-size-info-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .chain-size-hover-modal {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      min-width: 380px;
+      max-width: 420px;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .chain-size-info-wrapper:hover .chain-size-hover-modal {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .chain-size-hover-modal img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+
+    @media screen and (max-width: 749px) {
+      .chain-size-hover-modal {
+        min-width: 240px;
+        max-width: 280px;
+        padding: 0.75rem;
+      }
+    }
+
+    /* Addon Products Modal */
+    .addon-products-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .addon-products-modal[open] {
+      display: flex;
+    }
+    
+    .addon-products-modal::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .addon-products-modal__content {
+      position: relative;
+      background: #fff;
+      border-radius: 8px;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow: auto;
+      padding: 2rem;
+      margin: 1rem;
+      width: 100%;
+    }
+
+    .addon-products-modal__toggle {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      border-radius: 50%;
+      transition: background-color 0.2s ease;
+    }
+
+    .addon-products-modal__toggle:hover {
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .addon-products-modal__body {
+      margin-top: 1rem;
+    }
+
+    .addon-products-modal__title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    .addon-products-modal__addons {
+      margin-bottom: 2rem;
+    }
+
+    .addon-products-modal__actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .addon-products-modal__close-btn,
+    .addon-products-modal__continue-btn {
+      min-width: 120px;
+    }
+
+    @media screen and (max-width: 749px) {
+      .addon-products-modal__content {
+        max-width: 95vw;
+        padding: 1.5rem;
+      }
+
+      .addon-products-modal__actions {
+        flex-direction: column;
+      }
+
+      .addon-products-modal__close-btn,
+      .addon-products-modal__continue-btn {
+        width: 100%;
+      }
+    }
+
+  /* Make the custom slideshow sticky when product info is sticky */
+  .product__media-wrapper--sticky {
+    align-self: start;
+  }
+
+  .product__media-wrapper--sticky .ak__new__slideshow {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 88px; /* adjust if your header or admin bar height differs */
+    z-index: 6;
+    align-self: start;
+    max-height: calc(100vh - 100px);
+    overflow: visible;
+  }
+
+  /* Mobile: disable sticky to avoid layout issues on small screens */
+  @media screen and (max-width: 749px) {
+    .product__media-wrapper--sticky .ak__new__slideshow {
+      position: static;
+      top: auto;
+      max-height: none;
+    }
+  }
+
+    }
+  {%- endstyle -%}
+
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+  {%- assign first_3d_model = product.media | where: 'media_type', 'model' | first -%}
+  {%- if first_3d_model -%}
+    {{ 'component-product-model.css' | asset_url | stylesheet_tag }}
+    <link
+      id="ModelViewerStyle"
+      rel="stylesheet"
+      href="https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css"
+      media="print"
+      onload="this.media='all'"
+    >
+    <link
+      id="ModelViewerOverride"
+      rel="stylesheet"
+      href="{{ 'component-model-viewer-ui.css' | asset_url }}"
+      media="print"
+      onload="this.media='all'"
+    >
+{%- endif -%}
+
+{%- comment -%}
+  Product block starts here
+{%- endcomment -%}
+
+<div class="product new__main__product product--{{ section.settings.media_size }} product--{{ section.settings.gallery_layout }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
+  <div class="grid__item product__media-wrapper{% if section.settings.enable_sticky_info %} product__media-wrapper--sticky{% endif %}">
+    {% render 'new__produt_slideshow' %}
+  </div>
+
+  <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}">
+    <div
+      id="ProductInfo-{{ section.id }}"
+      class="product__info-container{% if section.settings.enable_sticky_info %} product__info-container--sticky{% endif %}"
+    >
+{% if product.tags contains 'preorder' or product.tags contains 'preorder-2' %}
+  <style>
+    .preorder-badge-container {
+      display: inline-block;
+      margin-top: -0.5rem;
+      margin-bottom: 0.75rem;
+      margin-right: 0.5rem;
+      position: relative;
+      z-index: 1;
+      transform: scale(1.2);
+      transform-origin: left top;
+    }
+    .preorder-badge {
+      display: inline-block;
+      background: rgba(0,0,0,0); /* transparent */
+      color: #000000; /* black text */
+      font-size: 1rem; /* slightly bigger */
+      font-weight: 500; /* thinner */
+      padding: 0.3rem 1rem;
+      border-radius: 1.3rem;
+      border: 2px solid #a07c55;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-family: var(--font-body-family);
+      white-space: nowrap;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+    }
+    .preorder-badge:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .preorder-badge::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,0.2) 50%,
+        rgba(255,255,255,0) 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.75s ease;
+    }
+    .preorder-badge:hover::after {
+      left: 100%;
+    }
+  </style>
+
+{% endif %}
+
+
+      {%- comment -%} other product info continues here... {%- endcomment -%}
+
+        {%- assign product_form_id = 'product-form-' | append: section.id -%}
+
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when '@app' -%}
+              {% render block %}
+            {%- when 'text' -%}
+              <p
+                class="product__text{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                {{- block.settings.text -}}
+              </p>
+            {%- when 'title' -%}
+              <div class="product__title" {{ block.shopify_attributes }}>
+                <h1>{{ product.title | escape }}</h1>
+                <a href="{{ product.url }}" class="product__title">
+                  <h2 class="h1">
+                    {{ product.title | escape }}
+                  </h2>
+                </a>
+              </div>
+            {%- when 'price' -%}
+              <div class="new__prod_price__container__rating">
+                <div class="new__price__container">
+                  <div class="no-js-hidden" id="price-{{ section.id }}" role="status" {{ block.shopify_attributes }}>
+                    {%- render 'price',
+                      product: product,
+                      use_variant: true,
+                      show_badges: true,
+                      price_class: 'price--large'
+                    -%}
+                  </div>
+                  {%- if shop.taxes_included or shop.shipping_policy.body != blank -%}
+                    <div class="product__tax caption rte">
+                      {%- if shop.taxes_included -%}
+                        {{ 'products.product.include_taxes' | t }}
+                      {%- endif -%}
+                      {%- if shop.shipping_policy.body != blank -%}
+                        {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                  <div {{ block.shopify_attributes }}>
+                    {%- assign product_form_installment_id = 'product-form-installment-' | append: section.id -%}
+                    {%- form 'product', product, id: product_form_installment_id, class: 'installment caption-large' -%}
+                      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                      {{ form | payment_terms }}
+                    {%- endform -%}
+                  </div>
+                </div>
+                <div class="new__prod_container__rating">
+                  <span class="shopify-product-reviews-badge" data-id="{{ product.id }}"></span>
+                </div>
+              </div>
+
+            {%- when 'cart_attribute' -%}
+              {%- comment -%} Addon products are now shown in a modal popup {%- endcomment -%}
+              {%- if product.metafields.custom.show_bio_tuning_frequency == true -%}
+                {%- comment -%} Hidden addon section for form data - will be shown in modal {%- endcomment -%}
+                <div class="addon-products-section" style="display: none;" data-addon-section-hidden>
+                  {% render 'addon-products', product: product, product_form_id: product_form_id, bio_tuning_label: block.settings.label %}
+                </div>
+              {%- endif -%}
+            {%- when 'popup' -%}
+              <modal-opener
+                class="product-popup-modal__opener no-js-hidden quick-add-hidden"
+                data-modal="#PopupModal-{{ block.id }}"
+                {{ block.shopify_attributes }}
+              >
+                <button
+                  id="ProductPopup-{{ block.id }}"
+                  class="product-popup-modal__button link"
+                  type="button"
+                  aria-haspopup="dialog"
+                >
+                  {{ block.settings.text | default: block.settings.page.title }}
+                </button>
+              </modal-opener>
+              <a href="{{ block.settings.page.url }}" class="product-popup-modal__button link no-js">
+                {{- block.settings.text -}}
+              </a>
+            {%- when 'share' -%}
+              <share-button
+                id="Share-{{ section.id }}"
+                class="share-button quick-add-hidden"
+                {{ block.shopify_attributes }}
+              >
+                <button class="share-button__button hidden">
+                  {% render 'icon-share' %}
+                  {{ block.settings.share_label | escape }}
+                </button>
+                <details id="Details-{{ block.id }}-{{ section.id }}">
+                  <summary class="share-button__button">
+                    {% render 'icon-share' %}
+                    {{ block.settings.share_label | escape }}
+                  </summary>
+                  <div id="Product-share-{{ section.id }}" class="share-button__fallback motion-reduce">
+                    <div class="field">
+                      <span id="ShareMessage-{{ section.id }}" class="share-button__message hidden" role="status">
+                      </span>
+                      <input
+                        type="text"
+                        class="field__input"
+                        id="url"
+                        value="{{ product.selected_variant.url | default: product.url | prepend: request.origin }}"
+                        placeholder="{{ 'general.share.share_url' | t }}"
+                        onclick="this.select();"
+                        readonly
+                      >
+                      <label class="field__label" for="url">{{ 'general.share.share_url' | t }}</label>
+                    </div>
+                    <button class="share-button__close hidden no-js-hidden">
+                      {% render 'icon-close' %}
+                      <span class="visually-hidden">{{ 'general.share.close' | t }}</span>
+                    </button>
+                    <button class="share-button__copy no-js-hidden">
+                      {% render 'icon-clipboard' %}
+                      <span class="visually-hidden">{{ 'general.share.copy_to_clipboard' | t }}</span>
+                    </button>
+                  </div>
+                </details>
+              </share-button>
+              <script src="{{ 'share.js' | asset_url }}" defer="defer"></script>
+            {%- when 'variant_picker' -%}
+              {%- unless product.has_only_default_variant -%}
+                {%- if true -%}
+                  <variant-radios
+                    class="no-js-hidden"
+                    data-section="{{ section.id }}"
+                    data-url="{{ product.url }}"
+                    {{ block.shopify_attributes }}
+                  >
+                    {%- for option in product.options_with_values -%}
+                    <fieldset class="product-form__input">
+                    
+                      <legend class="form__label">
+                        {{ option.name }}
+                      </legend>
+
+                      {%- assign option_name_lower = option.name | downcase -%}
+                      {%- for value in option.values -%}
+                        {%- comment -%} Find variant that matches this option value {%- endcomment -%}
+                        {%- assign variant_for_value = null -%}
+                        {%- assign variant_image = null -%}
+                        {%- assign option_index = option.position | minus: 1 -%}
+                        
+                        {%- for variant in product.variants -%}
+                          {%- if variant.options[option_index] == value -%}
+                            {%- assign variant_for_value = variant -%}
+                            {%- break -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        
+                        <input
+                          type="radio"
+                          id="{{ section.id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+                          name="{{ option.name }}"
+                          value="{{ value | escape }}"
+                          form="{{ product_form_id }}"
+                          data-variant-id="{% if variant_for_value %}{{ variant_for_value.id }}{% endif %}"
+                          {% if option.selected_value == value %}
+                            checked
+                          {% endif %}
+                        >
+                          
+                        <label 
+                          for="{{ section.id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+                          class="{% if option_name_lower == 'chain color' or option_name_lower == 'chain colour' %}variant-pill--with-image{% endif %}"
+                          data-option-value="{{ value | escape }}"
+                        >
+                          <span class="variant-pill-text">{{ value }}</span>
+                          <span class="variant-tooltip" aria-hidden="true">{{ value }}</span>
+                        </label>
+                      {%- endfor -%}
+                    </fieldset>
+                  {%- endfor -%}
+
+                    <script type="application/json" id="ProductVariants-{{ section.id }}">
+                      {{ product.variants | json }}
+                    </script>
+                    {%- comment -%} If this product uses the chain-custom metafield, expose the swatch metaobject images as JSON for JS to consume {%- endcomment -%}
+                    {%- assign product_handle_meta = product.metafields.custom.product_handle | default: '' | strip -%}
+                    {%- if product_handle_meta == 'chain-custom' and metaobjects['swatch_colors']['swatch-colors-u0x6upuz'] -%}
+                      {%- assign swatch = metaobjects['swatch_colors']['swatch-colors-u0x6upuz'] -%}
+                      <script type="application/json" id="ChainSwatch-{{ section.id }}">
+                        {
+                          "gold": {{ swatch.gold.value.url | default: swatch.gold.url | json }},
+                          "rose_gold": {{ swatch.rose_gold.value.url | default: swatch['rose gold'].value.url | default: swatch['rose gold'].url | default: swatch.rose_gold.url | json }},
+                          "black": {{ swatch.black.value.url | default: swatch.black.url | json }},
+                          "plat": {{ swatch.plat.value.url | default: swatch.plat.url | json }}
+                        }
+                      </script>
+                    {%- endif -%}
+
+                  </variant-radios>
+                  
+                  <script>
+                    console.log('MainProduct variant script loaded for section {{ section.id }}');
+                    (function() {
+                      try {
+                      function loadVariantImages() {
+                        console.log('Loading variant images...');
+                        const variantsData = document.getElementById('ProductVariants-{{ section.id }}');
+                        if (!variantsData) {
+                          console.error('Variants data not found');
+                          return;
+                        }
+                        
+                        try {
+                          const variants = JSON.parse(variantsData.textContent);
+                          console.log('Variants loaded:', variants.length);
+                          
+                          // Find all Chain color option labels and add images
+                          const fieldsets = document.querySelectorAll('fieldset.product-form__input');
+                          let chainColorFieldset = null;
+                          let chainColorOptionIndex = null;
+                          
+                          fieldsets.forEach(function(fieldset, fieldsetIndex) {
+                            const legend = fieldset.querySelector('.form__label');
+                            if (legend) {
+                              const legendText = legend.textContent.trim().toLowerCase();
+                              if (legendText.includes('chain color') || legendText.includes('chain colour')) {
+                                chainColorFieldset = fieldset;
+                                // Find which option position this is
+                                const allOptions = document.querySelectorAll('fieldset.product-form__input');
+                                chainColorOptionIndex = Array.from(allOptions).indexOf(fieldset);
+                                console.log('Found Chain Color fieldset at index:', chainColorOptionIndex);
+                              }
+                            }
+                          });
+                          
+                          if (!chainColorFieldset) {
+                            console.error('Chain Color fieldset not found');
+                            return;
+                          }
+                          
+                          const labels = chainColorFieldset.querySelectorAll('label.variant-pill--with-image');
+                          console.log('Found labels:', labels.length);
+                          
+                          // Prepare chain swatch mapping (if present)
+                          var chainSwatchMap = null;
+                          try {
+                            var chainSwatchEl = document.getElementById('ChainSwatch-{{ section.id }}');
+                            if (chainSwatchEl && chainSwatchEl.textContent.trim()) {
+                              chainSwatchMap = JSON.parse(chainSwatchEl.textContent);
+                              console.log('Chain swatch map loaded:', chainSwatchMap);
+                            }
+                          } catch (e) { console.warn('Error parsing ChainSwatch JSON', e); }
+
+                          labels.forEach(function(label) {
+                            const radio = label.previousElementSibling;
+                            if (!radio || radio.type !== 'radio') {
+                              console.warn('Radio not found for label');
+                              return;
+                            }
+
+                            const variantId = parseInt(radio.getAttribute('data-variant-id'));
+                            const optionValue = radio.value;
+
+                            if (!variantId) {
+                              console.warn('No variant ID for option value:', optionValue);
+                              return;
+                            }
+
+                            // Find variant by ID
+                            const matchingVariant = variants.find(function(variant) {
+                              return variant.id === variantId;
+                            });
+
+                            // Helper: absolute URL
+                            function absoluteUrl(url) {
+                              if (!url) return url;
+                              if (url.indexOf('//') === 0) return window.location.protocol + url;
+                              if (url.indexOf('/') === 0) return window.location.origin + url;
+                              return url;
+                            }
+
+                            if (matchingVariant && matchingVariant.featured_media) {
+                              try {
+                                const productId = {{ product.id }};
+                                let bgUrl = '/products/' + productId + '/variants/' + variantId + '/image?width=120';
+                                bgUrl = absoluteUrl(bgUrl);
+                                label.classList.add('variant-pill--with-image', 'has-variant-bg');
+                                label.style.setProperty('--variant-pill-bg', 'url("' + bgUrl + '")');
+                                if (matchingVariant.featured_media.preview_image) {
+                                  const previewImg = matchingVariant.featured_media.preview_image;
+                                  let previewUrl = previewImg.src || previewImg.url || null;
+                                  if (previewUrl) label.style.setProperty('--variant-pill-bg', 'url("' + absoluteUrl(previewUrl) + '")');
+                                }
+                              } catch (e) { console.warn('Error setting variant background image:', e); }
+                            } else {
+                              // No variant image — ensure pill has no background
+                              label.classList.remove('variant-pill--with-image', 'has-variant-bg');
+                              label.style.removeProperty('--variant-pill-bg');
+                            }
+
+                            // If chain swatch mapping exists, attach change handler to swap main slideshow image
+                            if (chainSwatchMap) {
+                              radio.addEventListener('change', function() {
+                                var color = (optionValue || '').toLowerCase();
+                                var swatchUrl = null;
+                                if (color.indexOf('rose') !== -1 && color.indexOf('gold') !== -1) swatchUrl = chainSwatchMap.rose_gold || chainSwatchMap['rose gold'];
+                                else if (color.indexOf('gold') !== -1) swatchUrl = chainSwatchMap.gold;
+                                else if (color.indexOf('black') !== -1) swatchUrl = chainSwatchMap.black;
+                                else if (color.indexOf('plat') !== -1 || color.indexOf('platinum') !== -1) swatchUrl = chainSwatchMap.plat;
+                                if (!swatchUrl) return;
+
+                                // Update main slideshow first/current slide image
+                                try {
+                                  // Prefer slick current slide image
+                                  var $slider = window.jQuery ? window.jQuery('.slider-galeria') : null;
+                                  if ($slider && $slider.length && $slider.find('.slick-slide.slick-current img').length) {
+                                    $slider.find('.slick-slide.slick-current img').each(function() { this.src = swatchUrl; });
+                                  } else {
+                                    var img = document.querySelector('.slider-galeria img');
+                                    if (img) img.src = swatchUrl;
+                                  }
+                                } catch (e) { console.warn('Error updating slideshow image for swatch', e); }
+                              });
+                            }
+                          });
+                        } catch (e) {
+                          console.error('Error loading variant images:', e);
+                        }
+                      }
+                      } catch(errOuter) {
+                        console.error('Variant images IIFE error:', errOuter);
+                      }
+                      
+                      if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', loadVariantImages);
+                      } else {
+                        setTimeout(loadVariantImages, 100);
+                      }
+                      // Delegated listener: log when radios with data-variant-id change (fallback detection)
+                      document.addEventListener('change', function(e){
+                        var el = e.target;
+                        if (el && el.matches && el.matches('input[type="radio"][data-variant-id]')) {
+                          console.log('Variant radio change detected (delegated):', el.getAttribute('data-variant-id'), el.value);
+                        }
+                      });
+                    })();
+                  </script>
+                  
+                {%- else -%}
+                  <variant-selects
+                    class="no-js-hidden"
+                    data-section="{{ section.id }}"
+                    data-url="{{ product.url }}"
+                    {{ block.shopify_attributes }}
+                  >
+                    {%- for option in product.options_with_values -%}
+                      <div class="product-form__input product-form__input--dropdown">
+                        <label class="form__label" for="Option-{{ section.id }}-{{ forloop.index0 }}">
+                          {{ option.name }}
+                        </label>
+                        <div class="select">
+                          <select
+                            id="Option-{{ section.id }}-{{ forloop.index0 }}"
+                            class="select__select"
+                            name="options[{{ option.name | escape }}]"
+                            form="{{ product_form_id }}"
+                          >
+                            {%- for value in option.values -%}
+                              <option
+                                value="{{ value | escape }}"
+                                {% if option.selected_value == value %}
+                                  selected="selected"
+                                {% endif %}
+                              >
+                                {{ value }}
+                              </option>
+                            {%- endfor -%}
+                          </select>
+                          {% render 'icon-caret' %}
+                        </div>
+                      </div>
+                    {%- endfor -%}
+
+                    <script type="application/json">
+                      {{ product.variants | json }}
+                    </script>
+                  </variant-selects>
+                {%- endif -%}
+              {%- endunless -%}
+
+              <noscript class="product-form__noscript-wrapper-{{ section.id }}">
+                <div class="product-form__input{% if product.has_only_default_variant %} hidden{% endif %}">
+                  <label class="form__label" for="Variants-{{ section.id }}">
+                    {{- 'products.product.product_variants' | t -}}
+                  </label>
+                  <div class="select">
+                    <select
+                      name="id"
+                      id="Variants-{{ section.id }}"
+                      class="select__select"
+                      form="{{ product_form_id }}"
+                    >
+                      {%- for variant in product.variants -%}
+                        <option
+                          {% if variant == product.selected_or_first_available_variant %}
+                            selected="selected"
+                          {% endif %}
+                          {% if variant.available == false %}
+                            disabled
+                          {% endif %}
+                          value="{{ variant.id }}"
+                        >
+                          {{ variant.title }}
+                          {%- if variant.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}
+                          - {{ variant.price | money | strip_html }}
+                        </option>
+                      {%- endfor -%}
+                    </select>
+                    {% render 'icon-caret' %}
+                  </div>
+                </div>
+              </noscript>
+            {%- when 'collapsible_tab' -%}
+              <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
+                <details id="Details-{{ block.id }}-{{ section.id }}">
+                  <summary>
+                    <div class="summary__title">
+                      {% render 'icon-accordion', icon: block.settings.icon %}
+                      <h2 class="h4 accordion__title">
+                        {{ block.settings.heading | default: block.settings.page.title }}
+                      </h2>
+                    </div>
+                    {% render 'icon-caret' %}
+                  </summary>
+                  <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section.id }}">
+                    {{ block.settings.content }}
+                    {{ block.settings.page.content }}
+                  </div>
+                </details>
+              </div>
+            {%- when 'description' -%}
+              <div class="product__accordion accordion quick-add-hidden">
+                <details id="Details-22-{{ section.id }}" open>
+                  <summary aria-expanded="true">
+                    <div class="summary__title">
+                      <svg
+                        class="icon icon-accordion color-foreground-text"
+                        aria-hidden="true"
+                        focusable="false"
+                        role="presentation"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M6.31104 9.13574C6.31104 8.99767 6.42296 8.88574 6.56104 8.88574H13.7464C13.8844 8.88574 13.9964 8.99767 13.9964 9.13574C13.9964 9.27381 13.8844 9.38574 13.7464 9.38574H6.56104C6.42296 9.38574 6.31104 9.27381 6.31104 9.13574Z"></path>
+                        <path d="M6.31104 14.0544C6.31104 13.9164 6.42296 13.8044 6.56104 13.8044H13.439C13.577 13.8044 13.689 13.9164 13.689 14.0544C13.689 14.1925 13.577 14.3044 13.439 14.3044H6.56104C6.42296 14.3044 6.31104 14.1925 6.31104 14.0544Z"></path>
+                        <path d="M6.92587 11.5952C6.92587 11.4571 7.0378 11.3452 7.17587 11.3452H12.8241C12.9622 11.3452 13.0741 11.4571 13.0741 11.5952C13.0741 11.7333 12.9622 11.8452 12.8241 11.8452H7.17587C7.0378 11.8452 6.92587 11.7333 6.92587 11.5952Z"></path>
+                        <path d="M5.19623 1.77832C5.19623 0.949892 5.8678 0.27832 6.69623 0.27832H13.3038C14.1322 0.27832 14.8038 0.949893 14.8038 1.77832V3.46728C14.8038 4.29571 14.1322 4.96728 13.3038 4.96728H6.69623C5.8678 4.96728 5.19623 4.29571 5.19623 3.46728V1.77832ZM6.69623 1.27832C6.42009 1.27832 6.19623 1.50218 6.19623 1.77832V3.46728C6.19623 3.74342 6.42009 3.96728 6.69623 3.96728H13.3038C13.5799 3.96728 13.8038 3.74342 13.8038 3.46728V1.77832C13.8038 1.50218 13.5799 1.27832 13.3038 1.27832H6.69623Z"></path>
+                        <path d="M3.73691 2.50806V18.7232H16.2631V2.50806H14.4981V1.50806H16.2631C16.8154 1.50806 17.2631 1.95577 17.2631 2.50806V18.7232C17.2631 19.2755 16.8154 19.7232 16.2631 19.7232H3.73691C3.18462 19.7232 2.73691 19.2755 2.73691 18.7232V2.50806C2.73691 1.95577 3.18462 1.50806 3.73691 1.50806H5.75974V2.50806L3.73691 2.50806Z"></path>
+                      </svg>
+                      <h2 class="h4 accordion__title">Description</h2>
+                    </div>
+                    {% render 'icon-caret' %}
+                  </summary>
+                  <div class="accordion__content rte" id="ProductAccordion-22-{{ section.id }}">
+                    {{ product.description }}
+                  </div>
+                </details>
+              </div>
+            {%- when 'chain_customization' -%}
+              {%- comment -%} Chain Customization - displays chain color and size variants from chain-custom product {%- endcomment -%}
+              {% render 'chain-customization', product: product, product_form_id: product_form_id %}
+            {%- when 'buy_buttons' -%}
+              <div {{ block.shopify_attributes }}>
+                <product-form class="product-form">
+                  <div class="product-form__error-message-wrapper" role="alert" hidden>
+                    <svg
+                      aria-hidden="true"
+                      focusable="false"
+                      role="presentation"
+                      class="icon icon-error"
+                      viewBox="0 0 13 13"
+                    >
+                      <circle cx="6.5" cy="6.50049" r="5.5" stroke="white" stroke-width="2"/>
+                      <circle cx="6.5" cy="6.5" r="5.5" fill="#EB001B" stroke="#EB001B" stroke-width="0.7"/>
+                      <path d="M5.87413 3.52832L5.97439 7.57216H7.02713L7.12739 3.52832H5.87413ZM6.50076 9.66091C6.88091 9.66091 7.18169 9.37267 7.18169 9.00504C7.18169 8.63742 6.88091 8.34917 6.50076 8.34917C6.12061 8.34917 5.81982 8.63742 5.81982 9.00504C5.81982 9.37267 6.12061 9.66091 6.50076 9.66091Z" fill="white"/></path>
+                    </svg>
+                    <span class="product-form__error-message"></span>
+                  </div>
+
+                  {%- form 'product',
+                    product,
+                    id: product_form_id,
+                    class: 'form',
+                    novalidate: 'novalidate',
+                    data-type: 'add-to-cart-form'
+                  -%}
+                    <input
+                      type="hidden"
+                      name="id"
+                      value="{{ product.selected_or_first_available_variant.id }}"
+                      disabled
+                    >
+
+                    <div class="new__prod__qty__buy">
+                      <div
+                        class="product-form__input product-form__quantity{% if settings.inputs_shadow_vertical_offset != 0 and settings.inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
+                        {{ block.shopify_attributes }}
+                      >
+                        <quantity-input class="quantity">
+                          <button class="quantity__button no-js-hidden" name="minus" type="button">
+                            <span class="visually-hidden">
+                              {{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}
+                            </span>
+                            {% render 'icon-minus' %}
+                          </button>
+                          <input
+                            class="quantity__input"
+                            type="number"
+                            name="quantity"
+                            id="Quantity-{{ section.id }}"
+                            min="1"
+                            value="1"
+                            form="{{ product_form_id }}"
+                          >
+                          <button class="quantity__button no-js-hidden" name="plus" type="button">
+                            <span class="visually-hidden">
+                              {{- 'products.product.quantity.increase' | t: product: product.title | escape -}}
+                            </span>
+                            {% render 'icon-plus' %}
+                          </button>
+                        </quantity-input>
+                      </div>
+                      <div class="product-form__buttons">
+                        <button
+                          type="submit"
+                          name="add"
+                          class="product-form__submit button button--full-width {% if block.settings.show_dynamic_checkout and product.selling_plan_groups == empty %}button--secondary{% else %}button--primary{% endif %}"
+                          {% if product.selected_or_first_available_variant.available == false %}
+                            disabled
+                          {% endif %}
+                        >
+                          <span>
+                            {%- if product.selected_or_first_available_variant.available -%}
+                              <svg
+                                width="16"
+                                height="17"
+                                viewBox="0 0 16 17"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path d="M5.59999 5.30957H10.4C12.6667 5.30957 12.8933 6.36957 13.0467 7.6629L13.6467 12.6629C13.84 14.3029 13.3333 15.6429 11 15.6429H5.00665C2.66665 15.6429 2.15999 14.3029 2.35999 12.6629L2.95999 7.6629C3.10666 6.36957 3.33332 5.30957 5.59999 5.30957Z" stroke="#20262A" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M5.33334 6.30957V3.97624C5.33334 2.97624 6.00001 2.30957 7.00001 2.30957H9.00001C10 2.30957 10.6667 2.97624 10.6667 3.97624V6.30957" stroke="#20262A" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M13.6067 12.3296H5.33334" stroke="#20262A" stroke-linecap="round" stroke-linejoin="round"/>
+                              </svg>
+                              {{ 'products.product.add_to_cart' | t }}
+                            {%- else -%}
+                              {{ 'products.product.sold_out' | t }}
+                            {%- endif -%}
+                          </span>
+                          <div class="loading-overlay__spinner hidden">
+                            <svg
+                              aria-hidden="true"
+                              focusable="false"
+                              role="presentation"
+                              class="spinner"
+                              viewBox="0 0 66 66"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+                            </svg>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          class="product-form__buy-with-shop"
+                          data-buy-now-shop
+                          aria-label="Buy with Shop"
+                          style="white-space:nowrap;display:inline-flex;align-items:start;gap:8px;padding:17.5px 24px;line-height: normal;background:#5a2be6;color:#fff;border:none;border-radius:999px;box-shadow:none;"
+                        >
+                          <span style="display:inline-flex;align-items:start;gap:8px;color:#fff;font-size: 14px;font-weight: 500;">
+                            Buy with
+                            <svg xmlns="http://www.w3.org/2000/svg" width="51" height="20" aria-labelledby="shop-logo" viewBox="0 -2 206 81" role="img" aria-hidden="false">
+                              <title id="shop-logo">Shop</title>
+                              <path id="shop-logo" fill="#fff" d="M29.514 35.18c-7.934-1.697-11.469-2.36-11.469-5.374 0-2.834 2.392-4.246 7.176-4.246 4.207 0 7.283 1.813 9.546 5.363.171.274.524.369.812.222l8.927-4.447a.616.616 0 0 0 .256-.864c-3.705-6.332-10.55-9.798-19.562-9.798-11.843 0-19.2 5.752-19.2 14.898 0 9.714 8.96 12.169 16.904 13.865 7.944 1.697 11.49 2.36 11.49 5.373 0 3.014-2.584 4.436-7.742 4.436-4.763 0-8.297-2.15-10.433-6.321a.63.63 0 0 0-.843-.274L6.47 52.364a.623.623 0 0 0-.278.843c3.535 7.006 10.785 10.947 20.47 10.947 12.334 0 19.787-5.658 19.787-15.088s-9.001-12.169-16.935-13.865v-.021ZM77.353 16.036c-5.062 0-9.536 1.77-12.75 4.92-.203.19-.534.053-.534-.221V.622a.62.62 0 0 0-.63-.622h-11.17a.62.62 0 0 0-.63.622v62.426a.62.62 0 0 0 .63.621h11.17a.62.62 0 0 0 .63-.621V35.664c0-5.289 4.11-9.345 9.653-9.345 5.542 0 9.557 3.972 9.557 9.345v27.384a.62.62 0 0 0 .63.621h11.17a.62.62 0 0 0 .63-.621V35.664c0-11.505-7.646-19.618-18.356-19.618v-.01ZM118.389 14.255c-6.065 0-11.767 1.823-15.847 4.467a.618.618 0 0 0-.202.833l4.922 8.292c.182.295.566.4.865.22a19.82 19.82 0 0 1 10.262-2.78c9.749 0 16.914 6.785 16.914 15.75 0 7.64-5.734 13.297-13.006 13.297-5.926 0-10.037-3.403-10.037-8.207 0-2.75 1.185-5.005 4.271-6.596a.607.607 0 0 0 .246-.864l-4.645-7.754a.632.632 0 0 0-.759-.264c-6.225 2.276-10.593 7.755-10.593 15.109 0 11.126 8.981 19.428 21.507 19.428 14.629 0 25.147-9.998 25.147-24.338 0-15.372-12.237-26.603-29.066-26.603l.021.01ZM180.098 15.951c-5.649 0-10.689 2.055-14.373 5.68a.313.313 0 0 1-.534-.222v-4.362a.62.62 0 0 0-.63-.621H153.68a.62.62 0 0 0-.63.621v62.331a.62.62 0 0 0 .63.622h11.169a.62.62 0 0 0 .631-.622v-20.44c0-.274.331-.41.533-.231 3.674 3.371 8.532 5.342 14.096 5.342 13.102 0 23.321-10.463 23.321-24.054 0-13.592-10.23-24.054-23.321-24.054l-.011.01Zm-2.103 37.54c-7.454 0-13.103-5.847-13.103-13.58 0-7.734 5.638-13.582 13.103-13.582 7.464 0 13.091 5.753 13.091 13.581 0 7.829-5.553 13.581-13.102 13.581h.011Z"></path>
+                            </svg>
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                    <div style="width:100%;text-align:center;">
+                      <a href="#" data-buy-now-shop class="link link--text underlined-link" id="MorePaymentOptions-{{ section.id }}">More payment options</a>
+                    </div>
+
+                    {%- if block.settings.show_dynamic_checkout -%}
+                      {{ form | payment_button }}
+                    {%- endif -%}
+                  {%- endform -%}
+                </product-form>
+
+                {% comment %}
+                  {{ 'component-pickup-availability.css' | asset_url | stylesheet_tag }}
+
+                  {%- assign pick_up_availabilities = product.selected_or_first_available_variant.store_availabilities | where: 'pick_up_enabled', true -%}
+
+                  <pickup-availability class="product__pickup-availabilities no-js-hidden quick-add-hidden"
+                    {% if product.selected_or_first_available_variant.available and pick_up_availabilities.size > 0 %} available{% endif %}
+                    data-root-url="{{ routes.root_url }}"
+                    data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+                    data-has-only-default-variant="{{ product.has_only_default_variant }}"
+                  >
+                    <template>
+                      <pickup-availability-preview class="pickup-availability-preview">
+                        {% render 'icon-unavailable' %}
+                        <div class="pickup-availability-info">
+                          <p class="caption-large">{{ 'products.product.pickup_availability.unavailable' | t }}</p>
+                          <button class="pickup-availability-button link link--text underlined-link">{{ 'products.product.pickup_availability.refresh' | t }}</button>
+                        </div>
+                      </pickup-availability-preview>
+                    </template>
+                  </pickup-availability>
+                {% endcomment %}
+              </div>
+
+              <script>
+                (function() {
+                  const root = document.getElementById('MainProduct-{{ section.id }}');
+                  if (!root) return;
+
+                  const form = root.querySelector('form[data-type="add-to-cart-form"]');
+                  if (!form) return;
+
+                  function getMainVariantId() {
+                    const input = form.querySelector('[name="id"]');
+                    return input ? parseInt(input.value, 10) : null;
+                  }
+
+                  function getQuantity() {
+                    const q = form.querySelector('[name="quantity"]');
+                    if (!q) return 1;
+                    const n = parseInt(q.value, 10);
+                    return isNaN(n) ? 1 : n;
+                  }
+
+                  function collectProperties() {
+                    const props = {};
+                    const inputs = form.querySelectorAll('[name^="properties["]');
+                    inputs.forEach(function(i) {
+                      const m = i.name.match(/^properties\[(.*)\]$/);
+                      if (m && m[1]) props[m[1]] = i.value;
+                    });
+                    return props;
+                  }
+
+                  async function addItem(item) {
+                    const res = await fetch('/cart/add.js', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                      body: JSON.stringify(item)
+                    });
+                    return res.json();
+                  }
+
+                  async function collectAndCheckout() {
+                    try {
+                      disableButtons(true);
+
+                      const mainId = getMainVariantId();
+                      const qty = getQuantity();
+                      const items = [];
+
+                      if (mainId) items.push({ id: mainId, quantity: qty });
+
+                      const addonContainer = root.querySelector('[data-addon-products-container]');
+                      if (addonContainer) {
+                        const checked = addonContainer.querySelectorAll('[data-addon-checkbox]:checked');
+                        checked.forEach(function(cb) {
+                          const vid = cb.getAttribute('data-variant-id');
+                          if (vid) items.push({ id: parseInt(vid, 10), quantity: 1 });
+                        });
+                      }
+
+                      const chainContainer = root.querySelector('[data-chain-customization-container]');
+                      if (chainContainer) {
+                        const selected = chainContainer.querySelectorAll('input[type="radio"][data-chain-option-position]:checked');
+                        const sel = {};
+                        selected.forEach(function(r) {
+                          const pos = parseInt(r.getAttribute('data-chain-option-position'), 10) - 1;
+                          sel[pos] = r.value;
+                        });
+
+                        const jsonEl = chainContainer.querySelector('[data-chain-variants-json]');
+                        if (jsonEl && jsonEl.textContent) {
+                          try {
+                            const all = JSON.parse(jsonEl.textContent);
+                            const found = all.find(function(v) {
+                              for (const p in sel) {
+                                if (!v.options || v.options[p] != sel[p]) return false;
+                              }
+                              return true;
+                            });
+                            if (found) items.push({ id: found.id, quantity: 1 });
+                          } catch (e) { console.error(e); }
+                        }
+                      }
+
+                      const properties = collectProperties();
+                      let bundleId = null;
+                      try { if (window.__getBundleIdForCurrentForm) bundleId = window.__getBundleIdForCurrentForm(); } catch(e){}
+                      if (!bundleId) bundleId = 'bundle_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,9);
+                      properties['_bundle_id'] = bundleId;
+
+                      for (let i = 0; i < items.length; i++) {
+                        const it = items[i];
+                        const body = { id: it.id, quantity: it.quantity };
+                        if (it.id === mainId && Object.keys(properties).length > 0) body.properties = properties;
+                        await addItem(body);
+                      }
+
+                      window.location.href = '/checkout';
+                    } catch (e) {
+                      console.error('Buy now error:', e);
+                      disableButtons(false);
+                      try { form.submit(); } catch (err) { window.location.href = '/checkout'; }
+                    }
+                  }
+
+                  function disableButtons(disabled) {
+                    const btns = root.querySelectorAll('[data-buy-now], [data-buy-now-shop], .product-form__submit');
+                    btns.forEach(function(b) {
+                      b.disabled = !!disabled;
+                    });
+                  }
+
+                  root.addEventListener('click', function(e) {
+                    const btn = e.target.closest('[data-buy-now], [data-buy-now-shop]');
+                    if (!btn) return;
+                    e.preventDefault();
+                    collectAndCheckout();
+                  });
+                })();
+              </script>
+
+              <script src="{{ 'pickup-availability.js' | asset_url }}" defer="defer"></script>
+              
+              {%- comment -%} Addon Products Modal {%- endcomment -%}
+              {%- if product.metafields.custom.show_bio_tuning_frequency == true -%}
+                <modal-dialog id="AddonProductsModal-{{ section.id }}" class="addon-products-modal">
+                  <div
+                    role="dialog"
+                    aria-label="Add On Products"
+                    aria-modal="true"
+                    class="addon-products-modal__content"
+                    tabindex="-1"
+                  >
+                    <button
+                      id="ModalClose-Addon-{{ section.id }}"
+                      type="button"
+                      class="addon-products-modal__toggle"
+                      aria-label="Close"
+                    >
+                      {% render 'icon-close' %}
+                    </button>
+                    <div class="addon-products-modal__body">
+                      <h2 class="addon-products-modal__title">Add On Products</h2>
+                      <div class="addon-products-modal__addons">
+                        {% render 'addon-products', product: product, product_form_id: product_form_id, bio_tuning_label: block.settings.label %}
+                      </div>
+                      <div class="addon-products-modal__actions">
+                        <button
+                          type="button"
+                          class="button button--secondary addon-products-modal__close-btn"
+                          data-addon-modal-close
+                        >
+                          Close
+                        </button>
+                        <button
+                          type="button"
+                          class="button button--primary addon-products-modal__continue-btn"
+                          data-addon-modal-continue
+                        >
+                          Continue to Cart
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </modal-dialog>
+
+                <script>
+                  (function() {
+                    const formId = '{{ product_form_id }}';
+                    const modalId = 'AddonProductsModal-{{ section.id }}';
+                    
+                    function initAddonModal() {
+                      const productFormElement = document.querySelector('product-form');
+                      const productForm = document.getElementById(formId);
+                      const modal = document.getElementById(modalId);
+                      const continueBtn = document.querySelector('[data-addon-modal-continue]');
+                      const closeBtn = document.querySelector('[data-addon-modal-close]');
+                      const modalToggle = document.getElementById('ModalClose-Addon-{{ section.id }}');
+                      
+                      if (!productForm) return;
+
+                      // Ensure bundle id exists for AJAX adds: generate and attach when missing
+                      function getOrCreateBundleIdForForm() {
+                        try {
+                          var bundleInput = (productForm && productForm.querySelector) ? productForm.querySelector('input[name="properties[_bundle_id]"]') : null;
+                          if (bundleInput && bundleInput.value) return bundleInput.value;
+                          if (window.__getBundleIdForCurrentForm) {
+                            var val = window.__getBundleIdForCurrentForm();
+                            if (val) return val;
+                          }
+                          var newId = 'bundle_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+                          if (productForm) {
+                            var input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = 'properties[_bundle_id]';
+                            input.value = newId;
+                            input.setAttribute('data-generated-by','main-product.js');
+                            productForm.appendChild(input);
+                          }
+                          try { console.log('DEBUG: Generated bundle id for form', newId); } catch(e) {}
+                          return newId;
+                        } catch(e) {
+                          return null;
+                        }
+                      }
+
+                      function ensureBundleIdOnItems(items) {
+                        try {
+                          if (!items || !Array.isArray(items)) return;
+                          var bundleId = null;
+                          for (var i = 0; i < items.length; i++) {
+                            if (items[i] && items[i].properties && items[i].properties['_bundle_id']) {
+                              bundleId = items[i].properties['_bundle_id'];
+                              break;
+                            }
+                          }
+                          if (!bundleId) bundleId = getOrCreateBundleIdForForm();
+                          if (!bundleId) return;
+                          items.forEach(function(it) {
+                            if (!it.properties) it.properties = {};
+                            if (!it.properties['_bundle_id']) it.properties['_bundle_id'] = bundleId;
+                          });
+                        } catch(e) { /* noop */ }
+                      }
+                      
+                      
+                      if (!modal) return;
+                      
+                      let shouldSubmit = false;
+                      let addonsSelected = false;
+                      
+                      // Intercept submit button click - this is the most reliable way
+                      const submitButton = productForm.querySelector('[type="submit"]');
+                      if (submitButton) {
+                        submitButton.addEventListener('click', function(e) {
+                          // When addon functionality is disabled, bypass the addon modal
+                          // and add the main product (and chain, if selected) directly.
+                          if (!shouldSubmit) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            e.stopImmediatePropagation();
+                            addMainProductOnly(false);
+                            return false;
+                          }
+                        }, true);
+                      }
+                      
+                      // Also intercept form submission as backup so non-click submits
+                      // (e.g. pressing Enter) still add main product + chain without addons.
+                      productForm.addEventListener('submit', function(e) {
+                        if (!shouldSubmit) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          e.stopImmediatePropagation();
+                          addMainProductOnly(false);
+                          return false;
+                        }
+                      }, true); // Use capture phase to intercept early
+                      
+                      // Watch for modal opening/closing to re-initialize handlers or handle backdrop close
+                      const modalObserver = new MutationObserver(function(mutations) {
+                        mutations.forEach(function(mutation) {
+                          if (mutation.type === 'attributes' && mutation.attributeName === 'open') {
+                            if (modal.hasAttribute('open')) {
+                              // Modal opened, ensure handlers are set up
+                              setTimeout(function() {
+                                const addonSection = modal.querySelector('.addon-products-section');
+                                if (addonSection) {
+                                  addonSection.dispatchEvent(new Event('addonSectionReady', { bubbles: true }));
+                                }
+                              }, 100);
+                            } else {
+                              // Modal closed (open removed). If we haven't processed addon submission yet,
+                              // treat this the same as an explicit close: add main + selected addons/chain.
+                              if (!processingAddons) {
+                                setTimeout(function() {
+                                  closeModal();
+                                }, 10);
+                              }
+                            }
+                          }
+                        });
+                      });
+                      modalObserver.observe(modal, { attributes: true, attributeFilter: ['open'] });
+                      
+                      // Prevent duplicate processing
+                      let processingAddons = false;
+                      
+                      // Ensure body scroll is restored when modal closes (for any reason)
+                      const restoreScroll = function() {
+                        // Remove overflow-hidden class (added by modal's show method)
+                        document.body.classList.remove('overflow-hidden');
+                        // Clear any inline styles that might lock scroll
+                        document.body.style.overflow = '';
+                        document.body.style.position = '';
+                        document.body.style.top = '';
+                        document.body.style.width = '';
+                      };
+                      
+                      // Final safeguard: ensure scroll is restored after a delay
+                      // This handles edge cases where modal might not trigger events properly
+                      const ensureScrollRestored = function() {
+                        setTimeout(function() {
+                          if (!modal || !modal.hasAttribute('open')) {
+                            restoreScroll();
+                          }
+                        }, 200);
+                      };
+                      
+                      // Function to trigger cart notification after items are added
+                      // This should be called with the response from /cart/add.js that includes sections
+                      const triggerCartNotification = function(addResponse) {
+                        try { console.log('DEBUG: triggerCartNotification called', { addResponse: addResponse }); } catch(e) {}
+                        const cartElement = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+                        if (!cartElement) {
+                          console.error('DEBUG: Cart notification element not found (cart-notification or cart-drawer missing)');
+                          return;
+                        } else {
+                          try { console.log('DEBUG: cartElement found for notification', { nodeName: cartElement.nodeName, className: cartElement.className || null }); } catch(e) {}
+                        }
+                        
+                        // If addResponse already has sections (from /cart/add.js with sections param), use it
+                        if (addResponse && addResponse.sections) {
+                          // Get the item key from the response
+                          // When adding multiple items, the response.items contains all cart items
+                          // We should use the FIRST item (main product) for the notification
+                          let itemKey = null;
+                          
+                          console.debug('Cart add response:', addResponse);
+                          
+                          // Try multiple ways to get the item key
+                          // When adding items via JSON API, response structure can vary
+                          if (addResponse.items && Array.isArray(addResponse.items) && addResponse.items.length > 0) {
+                            // Multiple items response - use the FIRST item's key (main product)
+                            // This matches how product-form.js works - it shows the main product in notification
+                            const firstItem = addResponse.items[0];
+                            itemKey = firstItem.key;
+                            
+                            // If first item doesn't have key, try to find it by checking all items
+                            if (!itemKey) {
+                              for (let i = 0; i < addResponse.items.length; i++) {
+                                if (addResponse.items[i].key) {
+                                  itemKey = addResponse.items[i].key;
+                                  break;
+                                }
+                              }
+                            }
+                          } else if (Array.isArray(addResponse) && addResponse.length > 0) {
+                            // Response might be an array directly
+                            const firstItem = addResponse[0];
+                            itemKey = firstItem.key || firstItem.id;
+                          } else if (addResponse.key) {
+                            // Single item response has key directly
+                            itemKey = addResponse.key;
+                          } else if (addResponse.item_count > 0 && addResponse.sections) {
+                            // Response might have item_count but items array might be elsewhere
+                            // Try to extract from sections HTML
+                            const sectionHtml = addResponse.sections['cart-notification-product'];
+                            if (sectionHtml) {
+                              const keyMatch = sectionHtml.match(/cart-notification-product-([^"'\s>]+)/);
+                              if (keyMatch && keyMatch[1]) {
+                                itemKey = keyMatch[1];
+                                console.debug('Extracted item key from sections HTML:', itemKey);
+                              }
+                            }
+                          }
+                          
+                          console.debug('Determined item key:', itemKey);
+                          console.debug('Sections available:', Object.keys(addResponse.sections || {}));
+                          
+                          if (itemKey && addResponse.sections) {
+                            // Verify the section HTML contains the item
+                            const sectionHtml = addResponse.sections['cart-notification-product'];
+                            if (sectionHtml) {
+                              console.debug('Section HTML length:', sectionHtml.length);
+                              // Check if the HTML contains the item key
+                              const itemKeyInHtml = sectionHtml.indexOf('cart-notification-product-' + itemKey) !== -1;
+                              console.debug('Item key found in HTML:', itemKeyInHtml);
+                              
+                              if (!itemKeyInHtml) {
+                                console.warn('Item key not found in section HTML, trying to find any item key');
+                                // Try to extract item key from HTML
+                                const keyMatch = sectionHtml.match(/cart-notification-product-([^"'\s]+)/);
+                                if (keyMatch) {
+                                  itemKey = keyMatch[1];
+                                  console.debug('Extracted item key from HTML:', itemKey);
+                                }
+                              }
+                            }
+                            
+                            const parsedState = {
+                              key: itemKey,
+                              sections: addResponse.sections
+                            };
+                            
+                            console.debug('Triggering cart notification with:', parsedState);
+                            
+                            // Small delay to ensure DOM is ready
+                            setTimeout(function() {
+                              if (typeof cartElement.renderContents === 'function') {
+                                cartElement.renderContents(parsedState);
+                              } else {
+                                console.error('Cart element does not have renderContents method');
+                              }
+                            }, 100);
+                            return;
+                          } else {
+                            console.warn('Could not determine item key from response:', addResponse);
+                              if (!itemKey) console.warn('Item key is null/undefined');
+                              if (!addResponse.sections) console.warn('Sections are missing');
+
+                            // If response contains sections but no items, try using sections directly
+                            if (addResponse && addResponse.sections && Object.keys(addResponse.sections).length > 0) {
+                              try {
+                                const parsedState = { key: itemKey || null, sections: addResponse.sections };
+                                console.debug('Attempting notification render using addResponse.sections', Object.keys(addResponse.sections));
+                                if (typeof cartElement.renderContents === 'function') {
+                                  cartElement.renderContents(parsedState);
+                                  return;
+                                }
+                              } catch (err) {
+                                console.warn('Failed to render using addResponse.sections fallback', err);
+                              }
+                            }
+                          }
+                        } else {
+                          console.warn('Response does not have sections:', addResponse);
+                        }
+                        
+                        // Fallback: fetch cart with sections if response doesn't have them
+                        const sectionsToFetch = [];
+                        if (cartElement.getSectionsToRender) {
+                          sectionsToFetch.push(...cartElement.getSectionsToRender().map(function(section) {
+                            return section.id;
+                          }));
+                        } else {
+                          sectionsToFetch.push('cart-notification-product', 'cart-notification-button', 'cart-icon-bubble');
+                        }
+                        
+                        const sectionsParam = sectionsToFetch.join(',');
+                        fetch('/cart.js?sections=' + sectionsParam)
+                          .then(function(response) { return response.json(); })
+                          .then(function(cartData) {
+                            console.debug('Fetched cart data:', cartData);
+                            if (cartData.items && cartData.items.length > 0) {
+                              // Use the FIRST item (main product) for notification
+                              const firstItem = cartData.items[0];
+                              const parsedState = {
+                                key: firstItem.key,
+                                sections: cartData.sections || {}
+                              };
+                              
+                              console.debug('Using fallback cart data with item key:', firstItem.key);
+                              
+                              if (typeof cartElement.renderContents === 'function') {
+                                cartElement.renderContents(parsedState);
+                              }
+                            } else {
+                              console.warn('Cart data has no items:', cartData);
+                            }
+                          })
+                          .catch(function(error) {
+                            console.error('Error fetching cart for notification:', error);
+                          });
+                      };
+
+                      // Function to add only main product to cart (when closing without addons)
+                      function addMainProductOnly(redirectToCart) {
+                        if (processingAddons) return;
+                        processingAddons = true;
+                        shouldSubmit = true;
+
+                        // disable modal actions
+                        if (continueBtn) continueBtn.disabled = true;
+                        if (closeBtn) closeBtn.disabled = true;
+                        if (modalToggle) modalToggle.disabled = true;
+
+                        // Close modal properly to restore scroll
+                        if (modal) {
+                          // Use the modal's hide() method which properly restores scroll
+                          if (typeof modal.hide === 'function') {
+                            modal.hide();
+                          } else {
+                            // Fallback: manually restore scroll and remove open attribute
+                            document.body.classList.remove('overflow-hidden');
+                            document.body.style.overflow = '';
+                            document.body.style.position = '';
+                            document.body.style.top = '';
+                            document.body.style.width = '';
+                            modal.removeAttribute('open');
+                            // Dispatch modalClosed event for consistency
+                            document.body.dispatchEvent(new CustomEvent('modalClosed'));
+                          }
+                        }
+                        
+                        // Ensure scroll is restored (safeguard)
+                        if (typeof ensureScrollRestored === 'function') {
+                          ensureScrollRestored();
+                        }
+
+                        // Get selected chain properties and chain variant
+                        const chainProperties = getSelectedChainProperties();
+                        const chainVariant = getSelectedChainVariant ? getSelectedChainVariant() : null;
+                        
+                        // If chain properties exist, add them (and chain product) via AJAX
+                        if (chainProperties && Object.keys(chainProperties).length > 0) {
+                          var mainVariantInput = productForm.querySelector('[name="id"]');
+                          var mainVariantId = mainVariantInput ? mainVariantInput.value : null;
+                          var qtyInput = productForm.querySelector('[name="quantity"]');
+                          var mainQty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+                          
+                          if (mainVariantId) {
+                            var mainItem = { id: mainVariantId, quantity: mainQty };
+                            var props = {};
+                            var propInputs = productForm.querySelectorAll('[name^="properties["]');
+                            if (propInputs && propInputs.length > 0) {
+                              propInputs.forEach(function(pi) {
+                                var m = pi.name.match(/properties\[([^\]]+)\]/);
+                                if (m) props[m[1]] = pi.value;
+                              });
+                            }
+                            // Merge chain properties with existing properties only when a separate chain variant
+                            // is NOT being added. When we add the chain as its own cart line (chainVariant exists),
+                            // we must not copy chain properties onto the main product (this causes duplicate
+                            // display of chain color/size in the cart).
+                            if (!(chainVariant && chainVariant.id)) {
+                              Object.assign(props, chainProperties);
+                            }
+                            if (Object.keys(props).length > 0) mainItem.properties = props;
+
+                            // Build items array: main product + chain-custom product (if selected)
+                            var items = [mainItem];
+                            if (chainVariant && chainVariant.id) {
+                              items.push({
+                                id: chainVariant.id,
+                                quantity: chainVariant.quantity || 1
+                              });
+                            }
+                            
+                            // Get sections needed for cart notification
+                            const cartElement = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+                            const sectionsToFetch = cartElement && cartElement.getSectionsToRender 
+                              ? cartElement.getSectionsToRender().map(function(section) { return section.id; }).join(',')
+                              : 'cart-notification-product,cart-notification-button,cart-icon-bubble';
+                            
+                            // ensure bundle id is set on each item before sending
+                            try { ensureBundleIdOnItems(items); } catch(e) {}
+                            fetch('/cart/add.js?sections=' + sectionsToFetch, {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ items: items })
+                            })
+                            .then(function(response) { return response.json(); })
+                            .then(function(data) {
+                              console.debug('Added main product with chain properties:', data);
+                              if (redirectToCart) {
+                                setTimeout(function() { window.location.href = '/cart'; }, 500);
+                              } else {
+                                // Trigger cart notification when closing modal with response data
+                                try { console.log('DEBUG: calling triggerCartNotification (combined add)', data); } catch(e) {}
+                                triggerCartNotification(data);
+                              }
+                            })
+                            .catch(function(error) {
+                              console.error('Error adding items:', error);
+                              // Fallback: submit main form
+                              productForm.requestSubmit();
+                              if (redirectToCart) {
+                                setTimeout(function() { window.location.href = '/cart'; }, 500);
+                              }
+                            })
+                            .finally(function() {
+                              processingAddons = false;
+                              shouldSubmit = false;
+                              if (continueBtn) continueBtn.disabled = false;
+                              if (closeBtn) closeBtn.disabled = false;
+                              if (modalToggle) modalToggle.disabled = false;
+                            });
+                            return;
+                          }
+                        }
+
+                        // Submit main form (with chain properties if any)
+                        setTimeout(function() {
+                          // Add chain properties to form before submitting
+                          const chainProps = getSelectedChainProperties();
+                          if (chainProps && Object.keys(chainProps).length > 0) {
+                            // Remove any existing chain property inputs
+                            const existingChainInputs = productForm.querySelectorAll('[name^="properties[Chain"]');
+                            existingChainInputs.forEach(function(input) {
+                              input.remove();
+                            });
+                            
+                            // Add chain properties as hidden inputs
+                            Object.keys(chainProps).forEach(function(key) {
+                              const input = document.createElement('input');
+                              input.type = 'hidden';
+                              input.name = 'properties[' + key + ']';
+                              input.value = chainProps[key];
+                              productForm.appendChild(input);
+                            });
+                          }
+                          
+                          productForm.requestSubmit();
+
+                          if (redirectToCart) {
+                            setTimeout(function() { window.location.href = '/cart'; }, 500);
+                          }
+                          shouldSubmit = false;
+                          processingAddons = false;
+                          if (continueBtn) continueBtn.disabled = false;
+                          if (closeBtn) closeBtn.disabled = false;
+                          if (modalToggle) modalToggle.disabled = false;
+                        }, 100);
+                      }
+
+                      // Function to get selected chain properties (Chain Color and Chain Size)
+                      function getSelectedChainProperties() {
+                        // Chain section is outside the modal, so we can always access it
+                        const chainSection = document.querySelector('[data-chain-customization-container]');
+                        if (!chainSection) {
+                          console.log('Chain customization section not found');
+                          return null;
+                        }
+                        
+                        // Get all option fieldsets
+                        const optionFieldsets = chainSection.querySelectorAll('fieldset[data-chain-option]');
+                        if (optionFieldsets.length === 0) {
+                          console.log('No chain option fieldsets found');
+                          return null;
+                        }
+                        
+                        // Build properties object from selected chain options
+                        const chainProperties = {};
+                        let hasSelection = false;
+                        
+                        // Get fieldsets sorted by their data-chain-option (which is the option position)
+                        const fieldsets = Array.from(optionFieldsets);
+                        fieldsets.sort(function(a, b) {
+                          return parseInt(a.getAttribute('data-chain-option')) - parseInt(b.getAttribute('data-chain-option'));
+                        });
+                        
+                        fieldsets.forEach(function(fieldset) {
+                          const legend = fieldset.querySelector('.form__label');
+                          const optionName = legend ? legend.textContent.trim() : '';
+                          const selectedRadio = fieldset.querySelector('input[type="radio"]:checked');
+                          
+                          if (selectedRadio && optionName) {
+                            chainProperties[optionName] = selectedRadio.value;
+                            hasSelection = true;
+                          }
+                        });
+                        
+                        if (hasSelection) {
+                          console.log('Found chain properties:', chainProperties);
+                          return chainProperties;
+                        }
+                        
+                        return null;
+                      }
+
+                      // Function to get selected chain variant (for chain-custom product)
+                      function getSelectedChainVariant() {
+                        // Chain section is outside the modal, so we can always access it
+                        const chainSection = document.querySelector('[data-chain-customization-container]');
+                        if (!chainSection) {
+                          console.log('Chain customization section not found');
+                          return null;
+                        }
+                        
+                        // Get all option fieldsets to determine how many options we need
+                        const optionFieldsets = chainSection.querySelectorAll('fieldset[data-chain-option]');
+                        if (optionFieldsets.length === 0) {
+                          console.log('No chain option fieldsets found');
+                          return null;
+                        }
+                        
+                        // Build array of selected option values in order
+                        const selectedValues = [];
+                        const chainVariantsData = document.getElementById('ChainVariants-{{ section.id }}');
+                        if (!chainVariantsData) {
+                          console.log('Chain variants data not found');
+                          return null;
+                        }
+                        
+                        try {
+                          const chainVariants = JSON.parse(chainVariantsData.textContent);
+                          
+                          if (chainVariants.length === 0) {
+                            console.log('No chain variants available');
+                            return null;
+                          }
+                          
+                          // For each option position, find the selected value
+                          // Get fieldsets sorted by their data-chain-option (which is the option position)
+                          const fieldsets = Array.from(chainSection.querySelectorAll('fieldset[data-chain-option]'));
+                          fieldsets.sort(function(a, b) {
+                            return parseInt(a.getAttribute('data-chain-option')) - parseInt(b.getAttribute('data-chain-option'));
+                          });
+                          
+                          for (let i = 0; i < fieldsets.length; i++) {
+                            const fieldset = fieldsets[i];
+                            const selectedRadio = fieldset.querySelector('input[type="radio"]:checked');
+                            if (selectedRadio) {
+                              selectedValues.push(selectedRadio.value);
+                            } else {
+                              // Not all options selected
+                              console.log('Not all chain options selected. Missing option at position:', i + 1);
+                              return null;
+                            }
+                          }
+                          
+                          // Find variant that matches all selected values
+                          const matchingVariant = chainVariants.find(function(variant) {
+                            if (!variant.options || variant.options.length !== selectedValues.length) return false;
+                            for (let i = 0; i < variant.options.length; i++) {
+                              if (variant.options[i] !== selectedValues[i]) {
+                                return false;
+                              }
+                            }
+                            return true;
+                          });
+                          
+                          if (matchingVariant) {
+                            console.log('Found matching chain variant:', matchingVariant.id, 'for options:', selectedValues);
+                            return {
+                              id: matchingVariant.id,
+                              quantity: 1
+                            };
+                          } else {
+                            console.log('No matching chain variant found for options:', selectedValues);
+                          }
+                        } catch (e) {
+                          console.error('Error finding chain variant:', e);
+                        }
+                        
+                        return null;
+                      }
+
+                      // Function to add main product + addons to cart
+                      // redirectToCart: boolean - whether to navigate to cart after adding
+                      function addProductWithAddons(redirectToCart) {
+                        if (processingAddons) return;
+                        // mark processing early to avoid duplicate runs; will be reset on validation failure
+                        processingAddons = true;
+                        shouldSubmit = true;
+                        addonsSelected = true;
+
+                        // disable modal actions while processing
+                        if (continueBtn) continueBtn.disabled = true;
+                        if (closeBtn) closeBtn.disabled = true;
+                        if (modalToggle) modalToggle.disabled = true;
+
+                        // Collect addon products and property inputs BEFORE closing modal
+                        const addonCheckboxes = modal.querySelectorAll('[data-addon-checkbox]:checked');
+
+                        // Validate required inputs for selected addons using container method (shows inline errors)
+                        const modalContainer = modal.querySelector('[data-addon-products-container]');
+                        if (modalContainer && typeof modalContainer.validateAddonInputs === 'function') {
+                          const ok = modalContainer.validateAddonInputs();
+                          if (!ok) {
+                            // reset processing flag and re-enable actions
+                            processingAddons = false;
+                            if (continueBtn) continueBtn.disabled = false;
+                            if (closeBtn) closeBtn.disabled = false;
+                            if (modalToggle) modalToggle.disabled = false;
+                            // ensure modal is open so user can fix inputs
+                            if (typeof modal.show === 'function') {
+                              modal.show();
+                            } else {
+                              modal.setAttribute('open', '');
+                            }
+                            return;
+                          }
+                        }
+
+                        // Build addon items with properties before closing modal
+                        let addonItems = [];
+                        if (addonCheckboxes.length > 0) {
+                          addonItems = Array.from(addonCheckboxes).map(function(checkbox) {
+                            const addonType = checkbox.dataset.addonCheckbox;
+                            const variantId = checkbox.dataset.variantId;
+
+                            // Find the corresponding input for this addon type
+                            const inputWrapper = modal.querySelector(`[data-addon-input="${addonType}"]`);
+                            const propertyInput = inputWrapper ? inputWrapper.querySelector('[data-addon-property]') : null;
+
+                            // Build the item object with properties
+                            const item = {
+                              id: variantId,
+                              quantity: 1
+                            };
+
+                            // Add properties if input exists and has a value
+                            if (propertyInput && propertyInput.value && propertyInput.value.trim()) {
+                              const propertyNameMatch = propertyInput.name.match(/properties\[([^\]]+)\]/);
+                              if (propertyNameMatch) {
+                                const propertyName = propertyNameMatch[1];
+                                item.properties = {};
+                                item.properties[propertyName] = propertyInput.value.trim();
+                              }
+                            }
+
+                            // Ensure addon item carries the bundle id
+                            try {
+                              var bundleInput = (productForm && productForm.querySelector) ? productForm.querySelector('input[name="properties[_bundle_id]"]') : null;
+                              var bundleId = bundleInput ? bundleInput.value : (window.__getBundleIdForCurrentForm ? window.__getBundleIdForCurrentForm() : null);
+                              if (bundleId) {
+                                item.properties = item.properties || {};
+                                item.properties['_bundle_id'] = bundleId;
+                              }
+                            } catch(e) { /* noop */ }
+
+                            return item;
+                          }).filter(function(item) {
+                            return item.id && item.id !== 'undefined'; // Only include items with valid variant IDs
+                          });
+                        }
+                        
+                        // Get selected chain properties (for main product) and chain variant (for chain-custom product)
+                        const chainProperties = getSelectedChainProperties();
+                        const chainVariant = getSelectedChainVariant ? getSelectedChainVariant() : null;
+
+                        // Close modal properly to restore scroll
+                        if (modal) {
+                          // Use the modal's hide() method which properly restores scroll
+                          if (typeof modal.hide === 'function') {
+                            modal.hide();
+                          } else {
+                            // Fallback: manually restore scroll and remove open attribute
+                            document.body.classList.remove('overflow-hidden');
+                            document.body.style.overflow = '';
+                            document.body.style.position = '';
+                            document.body.style.top = '';
+                            document.body.style.width = '';
+                            modal.removeAttribute('open');
+                            // Dispatch modalClosed event for consistency
+                            document.body.dispatchEvent(new CustomEvent('modalClosed'));
+                          }
+                        }
+                        
+                        // Ensure scroll is restored (safeguard)
+                        if (typeof ensureScrollRestored === 'function') {
+                          ensureScrollRestored();
+                        }
+
+                        // If there are addon items, attempt to add the main product + chain product + addons together via AJAX
+                        if (addonItems.length > 0) {
+                          // Try to build a combined items payload including the main product
+                          var combinedItems = [];
+                          try {
+                            var mainVariantInput = productForm.querySelector('[name="id"]');
+                            var mainVariantId = mainVariantInput ? mainVariantInput.value : null;
+                            var qtyInput = productForm.querySelector('[name="quantity"]');
+                            var mainQty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+
+                            if (mainVariantId) {
+                              var mainItem = { id: mainVariantId, quantity: mainQty };
+                              // collect properties from the main form
+                              var props = {};
+                              
+                              // Get properties from form inputs
+                              var propInputs = productForm.querySelectorAll('[name^="properties["]');
+                              if (propInputs && propInputs.length > 0) {
+                                propInputs.forEach(function(pi) {
+                                  var m = pi.name.match(/properties\[([^\]]+)\]/);
+                                  if (m) props[m[1]] = pi.value;
+                                });
+                              }
+                              
+                              // Merge chain properties with existing properties only when a separate
+                              // chain variant is NOT being added as its own cart line. This prevents
+                              // duplicate chain color/size properties appearing both on the main
+                              // product and on the separate chain line.
+                              if (chainProperties && Object.keys(chainProperties).length > 0 && !(chainVariant && chainVariant.id)) {
+                                Object.assign(props, chainProperties);
+                              }
+                              
+                              if (Object.keys(props).length > 0) mainItem.properties = props;
+                              combinedItems.push(mainItem);
+
+                              // Also add chain-custom product as its own cart line, if selected
+                              if (chainVariant && chainVariant.id) {
+                                var chainItem2 = {
+                                  id: chainVariant.id,
+                                  quantity: chainVariant.quantity || 1
+                                };
+                                try {
+                                  if (props && Object.keys(props).length > 0) {
+                                    chainItem2.properties = Object.assign({}, props);
+                                  } else {
+                                    var bundleInput2 = (productForm && productForm.querySelector) ? productForm.querySelector('input[name="properties[_bundle_id]"]') : null;
+                                    var bundleId2 = bundleInput2 ? bundleInput2.value : (window.__getBundleIdForCurrentForm ? window.__getBundleIdForCurrentForm() : null);
+                                    // Debug: log bundle input read
+                                    try { console.log('DEBUG: bundleInput2 read', { bundleInput2Exists: !!bundleInput2, bundleInput2Value: bundleInput2 ? bundleInput2.value : null, getterValue: (window.__getBundleIdForCurrentForm ? window.__getBundleIdForCurrentForm() : null) }); } catch(e) {}
+                                    if (bundleId2) chainItem2.properties = { '_bundle_id': bundleId2 };
+                                  }
+                                } catch(e) {}
+                                combinedItems.push(chainItem2);
+                              }
+                            }
+                          } catch (err) {
+                            console.debug('Error building main item for combined add:', err);
+                          }
+
+                          // append addon items
+                          combinedItems = combinedItems.concat(addonItems);
+
+                          // If we have at least one item, send combined add
+                          if (combinedItems.length > 0) {
+                            console.debug('Adding combined items via AJAX:', combinedItems);
+                            // Get sections needed for cart notification
+                            const cartElement = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+                            const sectionsToFetch = cartElement && cartElement.getSectionsToRender 
+                              ? cartElement.getSectionsToRender().map(function(section) { return section.id; }).join(',')
+                              : 'cart-notification-product,cart-notification-button,cart-icon-bubble';
+                            
+                            // ensure bundle id is set on each item before sending
+                            try { ensureBundleIdOnItems(combinedItems); } catch(e) {}
+                            fetch('/cart/add.js?sections=' + sectionsToFetch, {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ items: combinedItems })
+                            })
+                            .then(function(response) { return response.json(); })
+                            .then(function(data) {
+                              console.debug('Combined add response:', data);
+                              // If main wasn't included (no variant found), submit the main form as fallback
+                              if (!combinedItems.some(function(i){ return i && i.id && i.id == (productForm.querySelector('[name="id"]') ? productForm.querySelector('[name="id"]').value : null); })) {
+                                setTimeout(function() { productForm.requestSubmit(); }, 150);
+                              }
+                              if (redirectToCart) {
+                                setTimeout(function() { window.location.href = '/cart'; }, 700);
+                              } else {
+                                // Trigger cart notification when closing modal with response data
+                                try { console.log('DEBUG: calling triggerCartNotification (combined add response)', data); } catch(e) {}
+                                triggerCartNotification(data);
+                              }
+                            })
+                            .catch(function(error) {
+                              console.error('Error adding combined items:', error);
+                              // fallback: submit main product so user isn't left stuck
+                              setTimeout(function() { productForm.requestSubmit(); }, 150);
+                              if (redirectToCart) setTimeout(function() { window.location.href = '/cart'; }, 700);
+                            })
+                            .finally(function() {
+                                processingAddons = false;
+                                shouldSubmit = false;
+                                if (continueBtn) continueBtn.disabled = false;
+                                if (closeBtn) closeBtn.disabled = false;
+                                if (modalToggle) modalToggle.disabled = false;
+                            });
+                          }
+                        } else {
+                          // No addons selected: check if chain properties are selected
+                          if (chainProperties && Object.keys(chainProperties).length > 0) {
+                            // Add main product with chain properties (and chain product) via AJAX
+                            var mainVariantInput = productForm.querySelector('[name="id"]');
+                            var mainVariantId = mainVariantInput ? mainVariantInput.value : null;
+                            var qtyInput = productForm.querySelector('[name="quantity"]');
+                            var mainQty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+                            
+                            if (mainVariantId) {
+                              var mainItem = { id: mainVariantId, quantity: mainQty };
+                              var props = {};
+                              var propInputs = productForm.querySelectorAll('[name^="properties["]');
+                              if (propInputs && propInputs.length > 0) {
+                                propInputs.forEach(function(pi) {
+                                  var m = pi.name.match(/properties\[([^\]]+)\]/);
+                                  if (m) props[m[1]] = pi.value;
+                                });
+                              }
+                              // Merge chain properties only when chainVariant is not being added separately
+                              if (!(chainVariant && chainVariant.id)) {
+                                Object.assign(props, chainProperties);
+                              }
+                              if (Object.keys(props).length > 0) mainItem.properties = props;
+
+                              // Build items array: main product + chain-custom product (if selected)
+                              var items = [mainItem];
+                              if (chainVariant && chainVariant.id) {
+                                var chainItem = {
+                                  id: chainVariant.id,
+                                  quantity: chainVariant.quantity || 1
+                                };
+                                // carry main properties (including bundle id) to chain line
+                                try {
+                                  if (props && Object.keys(props).length > 0) {
+                                    chainItem.properties = Object.assign({}, props);
+                                  } else {
+                                    var bundleInput = (productForm && productForm.querySelector) ? productForm.querySelector('input[name="properties[_bundle_id]"]') : null;
+                                    var bundleId = bundleInput ? bundleInput.value : (window.__getBundleIdForCurrentForm ? window.__getBundleIdForCurrentForm() : null);
+                                    // Debug: log bundle input read for chainItem
+                                    try { console.log('DEBUG: bundleInput read', { bundleInputExists: !!bundleInput, bundleInputValue: bundleInput ? bundleInput.value : null, getterValue: (window.__getBundleIdForCurrentForm ? window.__getBundleIdForCurrentForm() : null) }); } catch(e) {}
+                                    if (bundleId) {
+                                      chainItem.properties = { '_bundle_id': bundleId };
+                                    }
+                                  }
+                                } catch(e) {}
+                                items.push(chainItem);
+                              }
+                              
+                              // Get sections needed for cart notification
+                              const cartElement = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+                              const sectionsToFetch = cartElement && cartElement.getSectionsToRender 
+                                ? cartElement.getSectionsToRender().map(function(section) { return section.id; }).join(',')
+                                : 'cart-notification-product,cart-notification-button,cart-icon-bubble';
+                              
+                              console.debug('DEBUG: Adding combined items', {
+                                combinedItems: combinedItems,
+                                props: props || null,
+                                chainProperties: typeof chainProperties !== 'undefined' ? chainProperties : null,
+                                chainVariant: typeof chainVariant !== 'undefined' ? chainVariant : null
+                              });
+
+                              console.debug('DEBUG: Adding main+chain items', {
+                                items: items,
+                                props: props || null,
+                                chainProperties: typeof chainProperties !== 'undefined' ? chainProperties : null,
+                                chainVariant: typeof chainVariant !== 'undefined' ? chainVariant : null
+                              });
+
+                              // ensure bundle id is set on each item before sending
+                              try { ensureBundleIdOnItems(items); } catch(e) {}
+                              fetch('/cart/add.js?sections=' + sectionsToFetch, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ items: items })
+                              })
+                              .then(function(response) { return response.json(); })
+                              .then(function(data) {
+                                console.debug('Added main product with chain properties:', data);
+                                if (redirectToCart) {
+                                  setTimeout(function() { window.location.href = '/cart'; }, 500);
+                                } else {
+                                  // Trigger cart notification when closing modal with response data
+                                  try { console.log('DEBUG: calling triggerCartNotification (main+chain add response)', data); } catch(e) {}
+                                  triggerCartNotification(data);
+                                }
+                              })
+                              .catch(function(error) {
+                                console.error('Error adding items:', error);
+                                productForm.requestSubmit();
+                                if (redirectToCart) {
+                                  setTimeout(function() { window.location.href = '/cart'; }, 500);
+                                }
+                              })
+                              .finally(function() {
+                                  processingAddons = false;
+                                  shouldSubmit = false;
+                                  if (continueBtn) continueBtn.disabled = false;
+                                  if (closeBtn) closeBtn.disabled = false;
+                                  if (modalToggle) modalToggle.disabled = false;
+                              });
+                            } else {
+                              // Fallback: submit main form
+                                productForm.requestSubmit();
+                                if (redirectToCart) {
+                                  setTimeout(function() { window.location.href = '/cart'; }, 500);
+                                }
+                              shouldSubmit = false;
+                              processingAddons = false;
+                              if (continueBtn) continueBtn.disabled = false;
+                              if (closeBtn) closeBtn.disabled = false;
+                              if (modalToggle) modalToggle.disabled = false;
+                            }
+                          } else {
+                            // No addons and no chain properties: just submit main product
+                            productForm.requestSubmit();
+                            if (redirectToCart) {
+                              setTimeout(function() { window.location.href = '/cart'; }, 500);
+                            }
+                            shouldSubmit = false;
+                            processingAddons = false;
+                            if (continueBtn) continueBtn.disabled = false;
+                            if (closeBtn) closeBtn.disabled = false;
+                            if (modalToggle) modalToggle.disabled = false;
+                          }
+                        }
+                      }
+                      
+                      // Handle continue to cart button
+                      if (continueBtn) {
+                        continueBtn.addEventListener('click', function(e) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          addProductWithAddons(true);
+                        });
+                      }
+                      
+                      // Handle close button / X / backdrop:
+                      // user is done with the popup but still wants the add-to-cart to succeed.
+                      // We always add the main product, and if addons/chain are selected they are included too.
+                      function closeModal() {
+                        const addonCheckboxes = modal.querySelectorAll('[data-addon-checkbox]:checked');
+                        const chainProperties = getSelectedChainProperties();
+                        
+                        // If addons are selected OR chain properties are selected, use addProductWithAddons
+                        if (addonCheckboxes.length > 0 || (chainProperties && Object.keys(chainProperties).length > 0)) {
+                          // If addons or chain are selected, add them along with main product (stay on page)
+                          addProductWithAddons(false);
+                        } else {
+                          // If no addons and no chain selected, add only main product (stay on page)
+                          addMainProductOnly(false);
+                        }
+                      }
+                      
+                      if (closeBtn) {
+                        closeBtn.addEventListener('click', function(e) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          e.stopImmediatePropagation();
+                          closeModal();
+                        });
+                      }
+                      
+                      if (modalToggle) {
+                        modalToggle.addEventListener('click', function(e) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          e.stopImmediatePropagation();
+                          closeModal();
+                        });
+                      }
+                      
+                      // Close on backdrop click - same behaviour as clicking the close button
+                      modal.addEventListener('click', function(e) {
+                        if (e.target === modal) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          e.stopImmediatePropagation();
+                          closeModal();
+                        }
+                      });
+                      
+                      // Listen for modalClosed event (dispatched by ModalDialog.hide())
+                      // This is the primary way to detect when modal closes properly
+                      document.body.addEventListener('modalClosed', function() {
+                        restoreScroll();
+                      }, { once: false });
+                      
+                      // Watch for modal closing to restore scroll (backup)
+                      const modalCloseObserver = new MutationObserver(function(mutations) {
+                        mutations.forEach(function(mutation) {
+                          if (mutation.type === 'attributes' && mutation.attributeName === 'open') {
+                            if (!modal.hasAttribute('open')) {
+                              // Use setTimeout to ensure this runs after modal's hide() method
+                              setTimeout(restoreScroll, 50);
+                            }
+                          }
+                        });
+                      });
+                      modalCloseObserver.observe(modal, { attributes: true, attributeFilter: ['open'] });
+                    }
+                    
+                    // Also handle chain properties for products without addon modal
+                    function initChainProperties() {
+                      const productForm = document.getElementById(formId);
+                      if (!productForm) return;
+                      
+                      // Add chain properties to form when submitting normally
+                      productForm.addEventListener('submit', function(e) {
+                        // Only add chain properties if modal doesn't exist or modal is not open
+                        const modal = document.getElementById(modalId);
+                        if (!modal || !modal.hasAttribute('open')) {
+                          const chainProps = getSelectedChainProperties();
+                          if (chainProps && Object.keys(chainProps).length > 0) {
+                            // Remove any existing chain property inputs
+                            const existingChainInputs = productForm.querySelectorAll('[name^="properties[Chain"]');
+                            existingChainInputs.forEach(function(input) {
+                              input.remove();
+                            });
+                            
+                            // Add chain properties as hidden inputs
+                            Object.keys(chainProps).forEach(function(key) {
+                              const input = document.createElement('input');
+                              input.type = 'hidden';
+                              input.name = 'properties[' + key + ']';
+                              input.value = chainProps[key];
+                              productForm.appendChild(input);
+                            });
+                          }
+                        }
+                      }, false);
+                    }
+                    
+                    if (document.readyState === 'loading') {
+                      document.addEventListener('DOMContentLoaded', function() {
+                        initAddonModal();
+                        initChainProperties();
+                      });
+                    } else {
+                      // Wait for custom elements to be defined
+                      setTimeout(function() {
+                        initAddonModal();
+                        initChainProperties();
+                      }, 100);
+                    }
+                  })();
+                </script>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+        <a href="{{ product.url }}" class="link product__view-details animate-arrow">
+          {{ 'products.product.view_full_details' | t }}
+          {% render 'icon-arrow' %}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <product-modal id="ProductModal-{{ section.id }}" class="product-media-modal media-modal">
+    <div
+      class="product-media-modal__dialog"
+      role="dialog"
+      aria-label="{{ 'products.modal.label' | t }}"
+      aria-modal="true"
+      tabindex="-1"
+    >
+      <button
+        id="ModalClose-{{ section.id }}"
+        type="button"
+        class="product-media-modal__toggle"
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        {% render 'icon-close' %}
+      </button>
+
+      <div
+        class="product-media-modal__content gradient"
+        role="document"
+        aria-label="{{ 'products.modal.label' | t }}"
+        tabindex="0"
+      >
+        {%- liquid
+          if product.selected_or_first_available_variant.featured_media != null
+            assign media = product.selected_or_first_available_variant.featured_media
+            render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: section.settings.hide_variants
+          endif
+        -%}
+        
+{%- assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' -%}
+
+        {%- for media in product.media -%}
+          {%- liquid
+            if section.settings.hide_variants and variant_images contains media.src
+              assign variant_image = true
+            else
+              assign variant_image = false
+            endif
+
+            unless media.id == product.selected_or_first_available_variant.featured_media.id
+              render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: variant_image
+            endunless
+          -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </product-modal>
+
+  {% assign popups = section.blocks | where: 'type', 'popup' %}
+  {%- for block in popups -%}
+    <modal-dialog id="PopupModal-{{ block.id }}" class="product-popup-modal" {{ block.shopify_attributes }}>
+      <div
+        role="dialog"
+        aria-label="{{ block.settings.text }}"
+        aria-modal="true"
+        class="product-popup-modal__content"
+        tabindex="-1"
+      >
+        <button
+          id="ModalClose-{{ block.id }}"
+          type="button"
+          class="product-popup-modal__toggle"
+          aria-label="{{ 'accessibility.close' | t }}"
+        >
+          {% render 'icon-close' %}
+        </button>
+        <div class="product-popup-modal__content-info">
+          <h1 class="h2">{{ block.settings.page.title }}</h1>
+          {{ block.settings.page.content }}
+        </div>
+      </div>
+    </modal-dialog>
+  {%- endfor -%}
+
+  {%- if product.media.size > 0 -%}
+    <script src="{{ 'product-modal.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'media-gallery.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+
+  {%- if first_3d_model -%}
+    <script type="application/json" id="ProductJSON-{{ product.id }}">
+      {{ product.media | where: 'media_type', 'model' | json }}
+    </script>
+    <script src="{{ 'product-model.js' | asset_url }}" defer></script>
+  {%- endif -%}
+
+  <style>
+      .new__badges{
+        margin-top: 70px !important;
+      }
+      .new__chakra,.new__audio{
+        margin: 0 !important;
+      }
+      .new__featured__collection{
+        padding-top: 0 !important;
+        margin-bottom: 70px;
+      }
+      .new__card__wrapper .card {
+        background: #fff !important;
+    }
+    .new__featured__collection .collection__title {
+        margin: 40px auto 20px auto !important;
+        }
+  </style>
+  {%- liquid
+    if product.selected_or_first_available_variant.featured_media
+      assign seo_media = product.selected_or_first_available_variant.featured_media
+    else
+      assign seo_media = product.featured_media
+    endif
+  -%}
+
+  <script type="application/ld+json">
+    {
+      "@context": "http://schema.org/",
+      "@type": "Product",
+      "name": {{ product.title | json }},
+      "url": {{ request.origin | append: product.url | json }},
+      {% if seo_media -%}
+        "image": [
+          {{ seo_media | image_url: width: seo_media.preview_image.width | prepend: "https:" | json }}
+        ],
+      {%- endif %}
+      "description": {{ product.description | strip_html | json }},
+      {% if product.selected_or_first_available_variant.sku != blank -%}
+        "sku": {{ product.selected_or_first_available_variant.sku | json }},
+      {%- endif %}
+      "brand": {
+        "@type": "Brand",
+        "name": {{ product.vendor | json }}
+      },
+      "offers": [
+        {%- for variant in product.variants -%}
+          {
+            "@type" : "Offer",
+            {%- if variant.sku != blank -%}
+              "sku": {{ variant.sku | json }},
+            {%- endif -%}
+            {%- if variant.barcode.size == 12 -%}
+              "gtin12": {{ variant.barcode }},
+            {%- endif -%}
+            {%- if variant.barcode.size == 13 -%}
+              "gtin13": {{ variant.barcode }},
+            {%- endif -%}
+            {%- if variant.barcode.size == 14 -%}
+              "gtin14": {{ variant.barcode }},
+            {%- endif -%}
+            "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+            "price" : {{ variant.price | divided_by: 100.00 | json }},
+            "priceCurrency" : {{ cart.currency.iso_code | json }},
+            "url" : {{ request.origin | append: variant.url | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+
+  {%- if product.metafields.custom.product_handle == 'chain-custom' -%}
+  {%- assign swatch = metaobjects['swatch_colors']['swatch-colors-u0x6upuz'] -%}
+  {%- if swatch -%}
+    <script type="application/json" id="ChainSwatchImages-{{ section.id }}">
+      {
+        "rose_gold": {{ swatch.rose_gold.value.url | default: swatch['rose gold'].value.url | json }},
+        "gold":      {{ swatch.gold.value.url | json }},
+        "black":     {{ swatch.black.value.url | json }},
+        "plat":      {{ swatch.plat.value.url | json }}
+      }
+    </script>
+
+    <script>
+      (function () {
+        /* ─── helpers ─────────────────────────────────────────────────── */
+        function getSwatchUrlForColor(colorName) {
+          var el = document.getElementById('ChainSwatchImages-{{ section.id }}');
+          if (!el) return null;
+          var data;
+          try { data = JSON.parse(el.textContent || el.innerText || '{}'); } catch (e) { return null; }
+          if (!colorName || !data) return null;
+
+          var lower = colorName.toLowerCase().replace(/[^a-z]/g, ' ').trim();
+
+          if (lower.indexOf('rose') !== -1)  return data.rose_gold || null;
+          if (lower.indexOf('gold') !== -1)  return data.gold      || null;
+          if (lower.indexOf('black') !== -1) return data.black     || null;
+          if (lower.indexOf('plat') !== -1)  return data.plat      || null;
+          return null;
+        }
+
+        /* Find the media-wrapper's primary <img> using multiple fallbacks */
+        function getFeaturedImageEl(mainSection) {
+          var selectors = [
+            /* custom slideshow used on this theme */
+            '.slider-galeria img',
+            /* Dawn/default media gallery */
+            '.product__media-item--active img',
+            '.product__media img',
+            /* absolute fallback: first img in the media wrapper */
+            '.product__media-wrapper img'
+          ];
+          for (var i = 0; i < selectors.length; i++) {
+            var el = mainSection.querySelector(selectors[i]);
+            if (el) return el;
+          }
+          return null;
+        }
+
+        /* ─── main update function ────────────────────────────────────── */
+        function updateChainFeaturedImage() {
+          var mainSection = document.getElementById('MainProduct-{{ section.id }}');
+          if (!mainSection) return;
+
+          /*
+           * For the chain-custom product the colour IS the main variant option.
+           * We look through all fieldsets in the variant picker and find the
+           * one whose legend contains "color", "colour", or "chain", then read
+           * the checked radio.  If no such legend exists we just read ANY
+           * checked radio (single-option products like Gold/RoseGold/Black/Plat).
+           */
+          var selectedRadio = null;
+
+          var fieldsets = mainSection.querySelectorAll('fieldset.product-form__input');
+          fieldsets.forEach(function (fieldset) {
+            if (selectedRadio) return; // already found
+            var legend = fieldset.querySelector('.form__label, legend');
+            if (legend) {
+              var text = legend.textContent.trim().toLowerCase();
+              if (
+                text.indexOf('color')  !== -1 ||
+                text.indexOf('colour') !== -1 ||
+                text.indexOf('chain')  !== -1
+              ) {
+                var radio = fieldset.querySelector('input[type="radio"]:checked');
+                if (radio) selectedRadio = radio;
+              }
+            }
+          });
+
+          /* Fallback: any checked radio in the variant picker */
+          if (!selectedRadio) {
+            selectedRadio = mainSection.querySelector(
+              'variant-radios input[type="radio"]:checked, ' +
+              'fieldset.product-form__input input[type="radio"]:checked'
+            );
+          }
+
+          if (!selectedRadio) {
+            console.log('[Chain PDP] No checked variant radio found');
+            return;
+          }
+
+          var swatchUrl = getSwatchUrlForColor(selectedRadio.value);
+          console.log('[Chain PDP] Selected variant:', selectedRadio.value, '→ swatchUrl:', swatchUrl);
+          if (!swatchUrl) return;
+
+          /* ── update the featured <img> ── */
+          var imgEl = getFeaturedImageEl(mainSection);
+          if (!imgEl) {
+            console.warn('[Chain PDP] Could not find a featured image element to update');
+            return;
+          }
+
+          /* store original src so we could restore it if needed */
+          if (!imgEl.dataset.originalSrc) {
+            imgEl.dataset.originalSrc = imgEl.getAttribute('src') || '';
+          }
+
+          if (imgEl.getAttribute('src') !== swatchUrl) {
+            imgEl.setAttribute('src', swatchUrl);
+            /* also update srcset so responsive loading doesn't override us */
+            imgEl.setAttribute('srcset', swatchUrl);
+            console.log('[Chain PDP] Featured image updated →', swatchUrl);
+          }
+        }
+
+        /* ─── init ────────────────────────────────────────────────────── */
+        function initChainSwatchSync() {
+          var mainSection = document.getElementById('MainProduct-{{ section.id }}');
+          if (!mainSection) return;
+
+          /*
+           * Listen for changes on the standard variant-radios custom element
+           * (or fall back to any radio inside the product info wrapper).
+           */
+          var listenerRoot =
+            mainSection.querySelector('variant-radios') ||
+            mainSection.querySelector('.product__info-wrapper') ||
+            mainSection;
+
+          listenerRoot.addEventListener('change', function (event) {
+            if (event.target && event.target.matches('input[type="radio"]')) {
+              updateChainFeaturedImage();
+            }
+          });
+
+          /* Sync on page load with the default selected variant */
+          setTimeout(updateChainFeaturedImage, 150);
+        }
+
+        /* Boot after DOM is ready */
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initChainSwatchSync);
+        } else {
+          initChainSwatchSync();
+        }
+      })();
+    </script>
+  {%- else -%}
+    <script>
+      console.log('[Chain PDP] Swatch metaobject swatch_colors/swatch-colors-u0x6upuz not found.');
+    </script>
+  {%- endif -%}
+{%- else -%}
+  <script>
+    console.log('[Chain PDP] product_handle metafield is not "chain-custom" (value: "{{ product.metafields.custom.product_handle | escape }}").');
+  </script>
+{%- endif -%}
+
+
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-product.name",
+  "tag": "section",
+  "class": "section",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "text",
+      "name": "t:sections.main-product.blocks.text.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "default": "Text block",
+          "label": "t:sections.main-product.blocks.text.settings.text.label"
+        },
+        {
+          "type": "select",
+          "id": "text_style",
+          "options": [
+            {
+              "value": "body",
+              "label": "t:sections.main-product.blocks.text.settings.text_style.options__1.label"
+            },
+            {
+              "value": "subtitle",
+              "label": "t:sections.main-product.blocks.text.settings.text_style.options__2.label"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:sections.main-product.blocks.text.settings.text_style.options__3.label"
+            }
+          ],
+          "default": "body",
+          "label": "t:sections.main-product.blocks.text.settings.text_style.label"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "t:sections.main-product.blocks.title.name",
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "t:sections.main-product.blocks.price.name",
+      "limit": 1
+    },
+    {
+      "type": "quantity_selector",
+      "name": "t:sections.main-product.blocks.quantity_selector.name",
+      "limit": 1
+    },
+    {
+      "type": "variant_picker",
+      "name": "t:sections.main-product.blocks.variant_picker.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "picker_type",
+          "options": [
+            {
+              "value": "dropdown",
+              "label": "t:sections.main-product.blocks.variant_picker.settings.picker_type.options__1.label"
+            },
+            {
+              "value": "button",
+              "label": "t:sections.main-product.blocks.variant_picker.settings.picker_type.options__2.label"
+            }
+          ],
+          "default": "button",
+          "label": "t:sections.main-product.blocks.variant_picker.settings.picker_type.label"
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "t:sections.main-product.blocks.buy_buttons.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "default": true,
+          "label": "t:sections.main-product.blocks.buy_buttons.settings.show_dynamic_checkout.label",
+          "info": "t:sections.main-product.blocks.buy_buttons.settings.show_dynamic_checkout.info"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "t:sections.main-product.blocks.description.name",
+      "limit": 1
+    },
+    {
+      "type": "share",
+      "name": "t:sections.main-product.blocks.share.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "t:sections.main-product.blocks.share.settings.text.label",
+          "default": "Share"
+        },
+        {
+          "type": "paragraph",
+          "content": "t:sections.main-product.blocks.share.settings.featured_image_info.content"
+        },
+        {
+          "type": "paragraph",
+          "content": "t:sections.main-product.blocks.share.settings.title_info.content"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:sections.main-product.blocks.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:sections.main-product.blocks.custom_liquid.settings.custom_liquid.label",
+          "info": "t:sections.main-product.blocks.custom_liquid.settings.custom_liquid.info"
+        }
+      ]
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "t:sections.main-product.blocks.collapsible_tab.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "Collapsible row",
+          "info": "t:sections.main-product.blocks.collapsible_tab.settings.heading.info",
+          "label": "t:sections.main-product.blocks.collapsible_tab.settings.heading.label"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__1.label"
+            },
+            {
+              "value": "apple",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__2.label"
+            },
+            {
+              "value": "banana",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__3.label"
+            },
+            {
+              "value": "bottle",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__4.label"
+            },
+            {
+              "value": "box",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__5.label"
+            },
+            {
+              "value": "carrot",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__6.label"
+            },
+            {
+              "value": "chat_bubble",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__7.label"
+            },
+            {
+              "value": "check_mark",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__8.label"
+            },
+            {
+              "value": "clipboard",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__9.label"
+            },
+            {
+              "value": "dairy",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__10.label"
+            },
+            {
+              "value": "dairy_free",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__11.label"
+            },
+            {
+              "value": "dryer",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__12.label"
+            },
+            {
+              "value": "eye",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__13.label"
+            },
+            {
+              "value": "fire",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__14.label"
+            },
+            {
+              "value": "gluten_free",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__15.label"
+            },
+            {
+              "value": "heart",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__16.label"
+            },
+            {
+              "value": "iron",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__17.label"
+            },
+            {
+              "value": "leaf",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__18.label"
+            },
+            {
+              "value": "leather",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__19.label"
+            },
+            {
+              "value": "lightning_bolt",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__20.label"
+            },
+            {
+              "value": "lipstick",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__21.label"
+            },
+            {
+              "value": "lock",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__22.label"
+            },
+            {
+              "value": "map_pin",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__23.label"
+            },
+            {
+              "value": "nut_free",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__24.label"
+            },
+            {
+              "value": "pants",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__25.label"
+            },
+            {
+              "value": "paw_print",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__26.label"
+            },
+            {
+              "value": "pepper",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__27.label"
+            },
+            {
+              "value": "perfume",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__28.label"
+            },
+            {
+              "value": "plane",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__29.label"
+            },
+            {
+              "value": "plant",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__30.label"
+            },
+            {
+              "value": "price_tag",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__31.label"
+            },
+            {
+              "value": "question_mark",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__32.label"
+            },
+            {
+              "value": "recycle",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__33.label"
+            },
+            {
+              "value": "return",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__34.label"
+            },
+            {
+              "value": "ruler",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__35.label"
+            },
+            {
+              "value": "serving_dish",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__36.label"
+            },
+            {
+              "value": "shirt",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__37.label"
+            },
+            {
+              "value": "shoe",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__38.label"
+            },
+            {
+              "value": "silhouette",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__39.label"
+            },
+            {
+              "value": "snowflake",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__40.label"
+            },
+            {
+              "value": "star",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__41.label"
+            },
+            {
+              "value": "stopwatch",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__42.label"
+            },
+            {
+              "value": "truck",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__43.label"
+            },
+            {
+              "value": "washing",
+              "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.options__44.label"
+            }
+          ],
+          "default": "check_mark",
+          "label": "t:sections.main-product.blocks.collapsible_tab.settings.icon.label"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "t:sections.main-product.blocks.collapsible_tab.settings.content.label"
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "t:sections.main-product.blocks.collapsible_tab.settings.page.label"
+        }
+      ]
+    },
+    {
+      "type": "chain_customization",
+      "name": "Chain Customization",
+      "limit": 1
+    },
+    {
+      "type": "cart_attribute",
+      "name": "Cart attribute",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "default": "Enter your Bio-Tuning® frequency (in Hz)",
+          "label": "Input text box label"
+        }
+      ]
+    },
+    {
+      "type": "popup",
+      "name": "t:sections.main-product.blocks.popup.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "default": "Pop-up link text",
+          "label": "t:sections.main-product.blocks.popup.settings.link_label.label"
+        },
+        {
+          "id": "page",
+          "type": "page",
+          "label": "t:sections.main-product.blocks.popup.settings.page.label"
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "t:sections.main-product.blocks.rating.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "t:sections.main-product.blocks.rating.settings.paragraph.content"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_info",
+      "default": true,
+      "label": "t:sections.main-product.settings.enable_sticky_info.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-product.settings.header.content",
+      "info": "t:sections.main-product.settings.header.info"
+    },
+    {
+      "type": "select",
+      "id": "gallery_layout",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "t:sections.main-product.settings.gallery_layout.options__1.label"
+        },
+        {
+          "value": "thumbnail",
+          "label": "t:sections.main-product.settings.gallery_layout.options__2.label"
+        },
+        {
+          "value": "thumbnail_slider",
+          "label": "t:sections.main-product.settings.gallery_layout.options__3.label"
+        }
+      ],
+      "default": "stacked",
+      "label": "t:sections.main-product.settings.gallery_layout.label"
+    },
+    {
+      "type": "select",
+      "id": "media_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:sections.main-product.settings.media_size.options__1.label"
+        },
+        {
+          "value": "medium",
+          "label": "t:sections.main-product.settings.media_size.options__2.label"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.main-product.settings.media_size.options__3.label"
+        }
+      ],
+      "default": "large",
+      "label": "t:sections.main-product.settings.media_size.label",
+      "info": "t:sections.main-product.settings.media_size.info"
+    },
+    {
+      "type": "select",
+      "id": "mobile_thumbnails",
+      "options": [
+        {
+          "value": "show",
+          "label": "t:sections.main-product.settings.mobile_thumbnails.options__1.label"
+        },
+        {
+          "value": "hide",
+          "label": "t:sections.main-product.settings.mobile_thumbnails.options__2.label"
+        }
+      ],
+      "default": "hide",
+      "label": "t:sections.main-product.settings.mobile_thumbnails.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_variants",
+      "default": false,
+      "label": "t:sections.main-product.settings.hide_variants.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "default": false,
+      "label": "t:sections.main-product.settings.enable_video_looping.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,364 @@
+{%- comment -%}
+  Addon Products Snippet
+  Parameters:
+  - product: The main product object
+  - product_form_id: The form ID for the product form
+  - bio_tuning_label: Label for bio-tuning frequency input
+{%- endcomment -%}
+
+{%- if product.metafields.custom.show_bio_tuning_frequency == true -%}
+  {%- assign bio_tuning_product_id = 8809370026241 -%}
+  {%- assign engraving_product_id = 9024312934657 -%}
+  
+  {%- comment -%} Find products by ID using Liquid {%- endcomment -%}
+  {%- assign bio_tuning_product = null -%}
+  {%- assign engraving_product = null -%}
+  
+  {%- comment -%} Try to find products in collections.all (available in most themes) {%- endcomment -%}
+  {%- if collections.all -%}
+    {%- for collection_product in collections.all.products limit: 250 -%}
+      {%- if collection_product.id == bio_tuning_product_id -%}
+        {%- assign bio_tuning_product = collection_product -%}
+      {%- endif -%}
+      {%- if collection_product.id == engraving_product_id -%}
+        {%- assign engraving_product = collection_product -%}
+      {%- endif -%}
+      {%- if bio_tuning_product and engraving_product -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  
+  {%- comment -%} Fallback: If products not found, try using product handles from metafields or settings {%- endcomment -%}
+  {%- unless bio_tuning_product -%}
+    {%- if product.metafields.custom.bio_tuning_product_handle -%}
+      {%- assign bio_tuning_product = all_products[product.metafields.custom.bio_tuning_product_handle] -%}
+    {%- endif -%}
+  {%- endunless -%}
+  
+  {%- unless engraving_product -%}
+    {%- if product.metafields.custom.engraving_product_handle -%}
+      {%- assign engraving_product = all_products[product.metafields.custom.engraving_product_handle] -%}
+    {%- endif -%}
+  {%- endunless -%}
+  
+  <div class="addon-products-section" data-addon-products-container>    
+    <div class="addon-products-grid" data-addon-grid>
+      <!-- Bio-Tuning Frequency Card -->
+      <div class="addon-product-card" data-addon-card="bio-tuning">
+        <input 
+          type="checkbox" 
+          id="addon-bio-tuning{% if product_form_id %}-{{ product_form_id }}{% endif %}" 
+          name="addon-bio-tuning"
+          data-addon-checkbox="bio-tuning"
+          data-product-id="{{ bio_tuning_product_id }}"
+          data-variant-id="{% if bio_tuning_product %}{{ bio_tuning_product.selected_or_first_available_variant.id }}{% endif %}"
+        >
+        {%- if bio_tuning_product -%}
+          <img 
+            class="addon-product-image" 
+            src="{{ bio_tuning_product.featured_image | image_url: width: 120 }}"
+            alt="{{ bio_tuning_product.title | escape }}"
+            width="120"
+            height="120"
+            loading="lazy"
+          >
+          <div class="addon-product-info">
+            <p class="addon-product-name">{{ bio_tuning_product.title }}</p>
+            <p class="addon-product-price">{{ bio_tuning_product.selected_or_first_available_variant.price | money }}</p>
+          </div>
+        {%- else -%}
+          <img 
+            class="addon-product-image" 
+            src=""
+            alt=""
+            width="120"
+            height="120"
+            loading="lazy"
+          >
+          <div class="addon-product-info">
+            <p class="addon-product-name"></p>
+            <p class="addon-product-price"></p>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <!-- Personalized Engraving Card -->
+      <div class="addon-product-card" data-addon-card="engraving">
+        <input 
+          type="checkbox" 
+          id="addon-engraving{% if product_form_id %}-{{ product_form_id }}{% endif %}" 
+          name="addon-engraving"
+          data-addon-checkbox="engraving"
+          data-product-id="{{ engraving_product_id }}"
+          data-variant-id="{% if engraving_product %}{{ engraving_product.selected_or_first_available_variant.id }}{% endif %}"
+        >
+        {%- if engraving_product -%}
+          <img 
+            class="addon-product-image" 
+            src="{{ engraving_product.featured_image | image_url: width: 120 }}"
+            alt="{{ engraving_product.title | escape }}"
+            width="120"
+            height="120"
+            loading="lazy"
+          >
+          <div class="addon-product-info">
+            <p class="addon-product-name">{{ engraving_product.title }}</p>
+            <p class="addon-product-price">{{ engraving_product.selected_or_first_available_variant.price | money }}</p>
+          </div>
+        {%- else -%}
+          <img 
+            class="addon-product-image" 
+            src=""
+            alt=""
+            width="120"
+            height="120"
+            loading="lazy"
+          >
+          <div class="addon-product-info">
+            <p class="addon-product-name"></p>
+            <p class="addon-product-price"></p>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <!-- Bio-Tuning Frequency Input -->
+    <div class="addon-input-wrapper" data-addon-input="bio-tuning" style="display: none;">
+      <label for="cart_attribute{% if product_form_id %}-{{ product_form_id }}{% endif %}">
+        {{ bio_tuning_label | default: 'Enter your Bio-Tuning® frequency (in Hz)' }}
+        <input
+          type="number"
+          step="0.01"
+          min="0"
+          max="1000"
+          name="properties[Bio-Tuning Frequency]"
+          id="cart_attribute{% if product_form_id %}-{{ product_form_id }}{% endif %}"
+          placeholder="Enter frequency in Hz"
+          data-bio-frequency-input
+          data-addon-property="bio-tuning"
+        >
+      </label>
+      <div id="cart_attribute_error{% if product_form_id %}-{{ product_form_id }}{% endif %}" class="addon-input-error" aria-live="polite" style="color:#e63946; font-size:13px; display:none"></div>
+    </div>
+
+    <!-- Personalized Engraving Input -->
+    <div class="addon-input-wrapper" data-addon-input="engraving" style="display: none;">
+      <label for="engraving-message{% if product_form_id %}-{{ product_form_id }}{% endif %}">
+        Enter your personalized engraving message
+        <textarea
+          id="engraving-message{% if product_form_id %}-{{ product_form_id }}{% endif %}"
+          name="properties[Engraving Message]"
+          placeholder="Enter your message (max 30 characters)"
+          maxlength="30"
+          data-engraving-input
+          data-addon-property="engraving"
+        ></textarea>
+        <span class="char-counter" data-char-counter>
+          <div class="addon-input-error" aria-live="polite" style="color:#e63946; font-size:13px; display:none"></div>
+          <div style="color: transparent;">/</div>
+          <div><span data-char-count>0</span>/30</div>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    // 1. Add Styles
+    var style = document.createElement('style');
+    style.textContent = `
+      .addon-product-card input[type="checkbox"] { accent-color: #000; pointer-events: auto; }
+      .addon-product-card { cursor: pointer; transition: all 0.2s ease; }
+      .addon-input-wrapper { margin-top: 15px; }
+
+      /* Hide the engraving addon visually (keeps code intact) */
+      .addon-product-card[data-addon-card="engraving"] { display: none !important; }
+
+      /* Make bio-tuning take the full available width where engraving was */
+      .addon-products-grid { display: flex; gap: 1rem; flex-wrap: wrap; }
+      .addon-product-card[data-addon-card="bio-tuning"] { flex: 1 1 100%; box-sizing: border-box; }
+    `;
+    document.head.appendChild(style);
+
+    // 2. Toggle UI Visibility
+    function updateUI(checkbox, card, container) {
+      const type = checkbox.dataset.addonCheckbox;
+      const inputWrapper = container.querySelector(`[data-addon-input="${type}"]`);
+      const input = inputWrapper ? inputWrapper.querySelector('input, textarea') : null;
+      
+      if (checkbox.checked) {
+        card.classList.add('selected');
+        if (inputWrapper) {
+          inputWrapper.style.display = 'block';
+          if (input) {
+            input.required = true;
+            // Update character counter when input becomes visible
+            if (input.hasAttribute('data-engraving-input')) {
+              const countEl = inputWrapper.querySelector('[data-char-count]');
+              if (countEl) {
+                countEl.textContent = input.value.length;
+              }
+            }
+          }
+        }
+      } else {
+        card.classList.remove('selected');
+        if (inputWrapper) {
+          inputWrapper.style.display = 'none';
+          if (input) {
+            input.required = false;
+            input.value = '';
+            // Reset character counter when input is cleared
+            if (input.hasAttribute('data-engraving-input')) {
+              const countEl = inputWrapper.querySelector('[data-char-count]');
+              const charCounter = inputWrapper.querySelector('[data-char-counter]');
+              if (countEl) {
+                countEl.textContent = '0';
+              }
+              if (charCounter) {
+                charCounter.classList.remove('warning');
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function initContainer(container) {
+      if (!container || container.dataset.initialized === 'true') return;
+      container.dataset.initialized = 'true';
+
+      // SINGLE DELEGATED CLICK HANDLER
+      container.addEventListener('click', function(e) {
+        const card = e.target.closest('[data-addon-card]');
+        if (!card) return;
+
+        const checkbox = card.querySelector('[data-addon-checkbox]');
+        if (!checkbox) return;
+
+        // If clicking an input/textarea inside the expansion, don't toggle the addon
+        if (e.target.closest('[data-addon-input]')) return;
+
+        // If clicking the checkbox itself, let the browser handle it naturally.
+        // If clicking the CARD (anything else), manually trigger a click on the checkbox.
+        if (e.target !== checkbox) {
+          e.preventDefault(); 
+          checkbox.click(); // This triggers the 'change' event naturally
+        }
+      });
+
+      // SYNC UI ON CHANGE
+      container.addEventListener('change', function(e) {
+        if (e.target.hasAttribute('data-addon-checkbox')) {
+          const card = e.target.closest('[data-addon-card]');
+          updateUI(e.target, card, container);
+        }
+      });
+
+      // Character counter logic - listen to input events for real-time updates
+      container.addEventListener('input', function(e) {
+        if (e.target.hasAttribute('data-engraving-input')) {
+          const inputWrapper = e.target.closest('.addon-input-wrapper');
+          if (inputWrapper) {
+            const countEl = inputWrapper.querySelector('[data-char-count]');
+            if (countEl) {
+              const currentLength = e.target.value.length;
+              countEl.textContent = currentLength;
+              // Add warning class if approaching limit
+              const charCounter = inputWrapper.querySelector('[data-char-counter]');
+              if (charCounter) {
+                if (currentLength >= 30) {
+                  charCounter.classList.add('warning');
+                } else {
+                  charCounter.classList.remove('warning');
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Validation Method
+      container.validateAddonInputs = function() {
+        let isValid = true;
+        const checked = container.querySelectorAll('[data-addon-checkbox]:checked');
+        checked.forEach(cb => {
+          const type = cb.dataset.addonCheckbox;
+          const inputWrapper = container.querySelector(`[data-addon-input="${type}"]`);
+          const input = inputWrapper.querySelector('[data-addon-property]');
+          const errorEl = inputWrapper.querySelector('.addon-input-error');
+
+          if (input && !input.value.trim()) {
+            if (errorEl) {
+              errorEl.textContent = 'This field is required.';
+              errorEl.style.display = 'block';
+            }
+            isValid = false;
+          }
+        });
+        return isValid;
+      };
+    }
+
+    // Initialize
+    function initAll() {
+      document.querySelectorAll('[data-addon-products-container]').forEach(initContainer);
+    }
+
+    initAll();
+    // Re-run for dynamic modals
+    const observer = new MutationObserver(initAll);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // Bundle ID: generate and attach to the main product form as a hidden property
+    function generateBundleId() {
+      // simple unique id: timestamp + random
+      return 'bundle_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,9);
+    }
+
+    function attachBundleIdToForm() {
+      // Try to find the product form by common selectors. If product_form_id was provided, prefer that.
+      var form = null;
+      try {
+        form = document.querySelector('form[data-type="add-to-cart-form"]') || document.querySelector('form[action^="/cart/add"]');
+      } catch(e) { form = null; }
+      if (!form) return;
+
+      // Avoid adding duplicate inputs
+      if (form.querySelector('input[name="properties[_bundle_id]"]')) return;
+
+      var bundleId = generateBundleId();
+      var input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'properties[_bundle_id]';
+      input.value = bundleId;
+      input.setAttribute('data-generated-by', 'addon-products');
+      form.appendChild(input);
+
+      // Expose getter for other scripts that may need the same bundle id
+      try { window.__getBundleIdForCurrentForm = function() { return bundleId; }; } catch(e){}
+
+      // Debug logging to confirm bundle id attachment
+      try {
+        if (window.console && window.console.log) {
+          console.log('DEBUG: attachBundleIdToForm appended bundle id to form', { bundleId: bundleId, generatedBy: input.getAttribute('data-generated-by') });
+        }
+      } catch(e) {}
+    }
+
+    // Attach bundle id when the DOM is ready and whenever new forms appear
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', attachBundleIdToForm);
+    } else {
+      setTimeout(attachBundleIdToForm, 50);
+    }
+
+    // Observe for dynamically injected forms
+    const formObserver = new MutationObserver(function(mutations){
+      attachBundleIdToForm();
+    });
+    formObserver.observe(document.body, { childList: true, subtree: true });
+  })();
+</script>
+{%- endif -%}

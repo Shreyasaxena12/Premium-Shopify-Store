@@ -1,0 +1,320 @@
+<div class="new__chakra">
+    <div class="page-width">
+        <h2 class="new__chakra_heading">{{ section.settings.heading }}</h2>
+        <div class="new__chakra_content">
+            {{ section.settings.paragraph }}
+        </div>
+    </div>
+    <div class="new__chakra_contianer">
+        <div class="new__chakra_img">
+            <img src="{{ 'cropped.gif' | asset_url }}"/>
+        </div>
+        <div class="new__chakra__single new__chakra_one">
+            {%- comment -%} <svg width="157" height="41" viewBox="0 0 157 41" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1.12169 39.4045L78.0795 1.72177H156.951" stroke="#8B4ACC" stroke-width="1.5"/>
+            </svg> {%- endcomment -%}
+            <div class="chakra_content">
+                <h3>1st Chakra - The Crown</h3>
+                <p><strong>Associated color:</strong> White, Violet</p>
+                <p><strong>Location:</strong> Crown of your head</p>
+            </div>
+        </div>
+        <div class="new__chakra__single new__chakra_two">
+            {%- comment -%} <svg width="183" height="56" viewBox="0 0 183 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M182.055 54.7449L132.9 1.18262H0.429932" stroke="#2F44CF" stroke-width="1.5"/>
+            </svg> {%- endcomment -%}
+            <div class="chakra_content">
+                <h3>2nd Chakra - The Third-Eye</h3>
+                <p><strong>Associated color:</strong> Purple, Dark Blue</p>
+                <p><strong>Location:</strong> Middle of your two eyes</p>
+            </div>
+        </div>
+        <div class="new__chakra__single new__chakra_three">
+            {%- comment -%} <svg width="221" height="55" viewBox="0 0 221 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M220.07 1.17638L53.4877 53.4039L0.921143 53.4038" stroke="#61D6D9" stroke-width="1.5"/>
+            </svg> {%- endcomment -%}
+            <div class="chakra_content">
+                <h3>3rd Chakra - The Throat</h3>
+                <p><strong>Associated color:</strong>  Light Blue</p>
+                <p><strong>Location:</strong> Throat</p>
+            </div>
+        </div>
+        <div class="new__chakra__single new__chakra_four">
+            {%- comment -%} <svg width="168" height="40" viewBox="0 0 168 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1.19653 38.792L133.321 1.21191L167.214 2.04867" stroke="#37CF6F" stroke-width="1.5"/>
+            </svg> {%- endcomment -%}
+            <div class="chakra_content">
+                <h3>4th Chakra - The Heart</h3>
+                <p><strong>Associated color:</strong>  Green</p>
+                <p><strong>Location:</strong> Middle of your chest</p>
+            </div>
+        </div>
+        <div class="new__chakra__single new__chakra_five">
+            {%- comment -%} <svg width="182" height="93" viewBox="0 0 182 93" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M181.435 0.812813L76.5515 91.5119L0.478516 91.512" stroke="#F8F981" stroke-width="1.5"/>
+            </svg> {%- endcomment -%}
+            <div class="chakra_content">
+                <h3>5th Chakra - Solar Plexus</h3>
+                <p><strong>Associated color:</strong>  Yellow</p>
+                <p><strong>Location:</strong> Stomach area (upper abdomen)</p>
+            </div>
+        </div>
+        <div class="new__chakra__single new__chakra_six">
+            {%- comment -%} <svg width="160" height="25" viewBox="0 0 160 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1.07632 1.18282L159.213 23.4065" stroke="#EFCC74" stroke-width="1.5"/>
+            </svg> {%- endcomment -%}
+                
+            <div class="chakra_content">
+                <h3>6th Chakra - The Sacral</h3>
+                <p><strong>Associated color:</strong>  Orange</p>
+                <p><strong>Location:</strong> Lower abdomen, below the navel</p>
+            </div>
+        </div>
+        <div class="new__chakra__single new__chakra_seven">
+            {%- comment -%} <svg width="63" height="73" viewBox="0 0 63 73" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M62.3489 1.52437L1.33283 39.5289V72.2721" stroke="#E6504B" stroke-width="1.5"/>
+            </svg> {%- endcomment -%}
+            <div class="chakra_content">
+                <h3>7th Chakra - The Root</h3>
+                <p><strong>Associated color:</strong>  Red</p>
+                <p><strong>Location:</strong> Tailbone (spine base)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .chakra_content{
+        background: #FFFFFF;
+        border-radius: 15px;
+        padding: 20px;
+        width: 350px;
+    }
+    .new__chakra_seven {
+        position: absolute;
+        left: 35%;
+        bottom: -170px;
+    }
+    .new__chakra_seven .chakra_content{
+        box-shadow: 0 0 25px #e5524c;
+        border: 5px solid #E5524C;
+    }
+    .new__chakra_seven svg{
+        position: absolute;
+        left: 45%;
+        top: -72px;
+    }
+    .new__chakra_six {
+        position: absolute;
+        right: 10px;
+        top: 340px;
+        
+    }
+    .new__chakra_six .chakra_content{
+        box-shadow: 0 0 25px #efcc74;
+        border: 5px solid #EFCC74;
+    }
+    .new__chakra_six svg{
+        position: absolute;
+        left: -160px;
+        top: 10px;
+    }
+    .new__chakra_five {
+        position: absolute;
+        top: 340px;
+        
+    }
+    .new__chakra_five .chakra_content{
+        box-shadow: 0 0 25px #f3f280;
+        border: 5px solid #F3F280;
+    }
+    .new__chakra_five svg{
+        position: absolute;
+        right: -181px;
+        top: -50px;
+    }
+    .new__chakra_four {
+        position: absolute;
+        right: 8px;
+        top: 150px;
+        
+    }
+    .new__chakra_four .chakra_content{
+        box-shadow: 0 0 25px #4cd47e;
+        border: 5px solid #4CD47E;
+    }
+    .new__chakra_four svg{
+        position: absolute;
+        left: -167px;
+        top: 40%;
+        transform: translateY(-40%);
+    }
+    .new__chakra_three {
+        position: absolute;
+        top: 150px;
+    }
+    .new__chakra_three .chakra_content{
+        box-shadow: 0 0 25px #6dd9dc;
+        border: 5px solid #6DD9DC;
+    }
+    .new__chakra_three svg{
+        position: absolute;
+        right: -223px;
+        transform: scale(1.03);
+    }
+    .new__chakra_two {
+        position: absolute;
+        top: -35px;
+    }
+    .new__chakra_two .chakra_content{
+        box-shadow: 0 0 25px #6f6ba4;
+        border: 5px solid #6f6ba4;
+    }
+    .new__chakra_two svg{
+        position: absolute;
+        right: -183px;
+        top: 80%;
+        transform: translateY(-80%);
+    }
+
+
+
+    .new__chakra{
+        background-image: url(" {{ 'chakrabg.png' | asset_url }}");
+        margin: 70px 0;
+        padding: 70px 0;
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+    }
+    h2.new__chakra_heading{
+        font-size: 35px;
+        font-weight: 700;
+        line-height: 45px;
+        text-align: center;
+        margin:0 0 30px 0;
+        color: #fff;
+    }
+    .new__chakra_content p{
+        font-size: 16px;
+        line-height: 27px;
+        text-align: center;
+        margin: 0 auto 40px auto;
+        max-width: 890px;
+        color: #fff;
+    }
+    .new__chakra_contianer {
+        position: relative;
+        max-width: 1200px;
+        margin: 80px auto 200px auto;
+    }
+    .new__chakra_one {
+        max-width: 350px;
+        position: absolute;
+        top: -35px;
+        display: flex;
+        right: 10px;
+       
+    }
+    .new__chakra_one .chakra_content{
+        box-shadow: 0px 0px 25px #965eb9;
+        border: 5px solid #965eb9;
+    }
+    .new__chakra_one svg{
+        position: absolute;
+        left: -157px;
+        top: 60%;
+        transform: translatey(-60%);
+    }
+    
+    .chakra_content h3{
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 24px;
+        color: #6597A5;
+        margin: 0;
+        padding-bottom: 10px;
+    }
+    .chakra_content p{
+        font-size: 15px;
+        line-height: 24px;
+        color: #272A38;
+        margin: 0;
+    }
+    .new__chakra_img {
+        display: flex;
+        justify-content: center;
+    }
+    .new__chakra_img img{
+        max-width: 600px;
+    }
+
+    @media only screen and (max-width:1200px){
+        .new__chakra{
+            margin: 0 0 -15px 0;
+            padding: 50px 0;
+        }
+        .new__chakra_img{
+            display: none;
+        }
+        .new__chakra__single{
+            position: unset;
+            top: unset;
+            left: unset;
+            right: unset;
+            width: 100%;
+            max-width: 100% !important;
+            background: #fff;
+            border: 1px solid rgba(248, 245, 233, 0.15);
+            box-shadow: 0px 4px 12px rgb(0 0 0 / 12%);
+            border-radius: 20px;
+        }
+        .new__chakra__single .chakra_content {
+            width: 100%;
+            background: none;
+            border: unset;
+            box-shadow: unset;
+            border-radius: 0;
+        }
+        .new__chakra__single svg{
+            display: none;
+        }
+        .new__chakra_contianer {
+            position: relative;
+            max-width: 1200px;
+            margin: 0px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px;
+        }
+        .new__chakra_content p {
+            margin: 0px auto 10px auto;
+        }
+    }
+</style>
+
+{% schema %}
+{
+  "name": "New Chakra",
+  "settings": [
+        {
+            "type": "text",
+            "id": "heading",
+            "label": "Heading",
+            "default": "Like a Tuning Fork for Your Body"
+        },
+        {
+            "type": "richtext",
+            "id": "paragraph",
+            "label": "Paragraph"
+        }
+  ],
+  "presets": [
+    {
+      "name": "New Chakra",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

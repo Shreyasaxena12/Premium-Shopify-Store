@@ -1,0 +1,471 @@
+{%- comment -%}
+  Chain Customization Snippet
+  Displays Chain Color and Chain Size variants from a separate chain-custom product
+  Parameters:
+  - product: The main product object
+  - product_form_id: The form ID for the product form
+{%- endcomment -%}
+
+{%- comment -%} Find chain product by handle 'chain-custom' {%- endcomment -%}
+{%- assign chain_product = null -%}
+
+{%- comment -%} Method 1: Try to find by handle in collections.all {%- endcomment -%}
+{%- if collections.all -%}
+  {%- for collection_product in collections.all.products limit: 500 -%}
+    {%- if collection_product.handle == 'chain-custom' -%}
+      {%- assign chain_product = collection_product -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- comment -%} Method 2: Fallback - search all collections for the chain-custom handle {%- endcomment -%}
+{%- unless chain_product -%}
+  {%- for col in collections -%}
+    {%- if col.handle != 'all' -%}
+      {%- for prod in col.products limit: 100 -%}
+        {%- if prod.handle == 'chain-custom' -%}
+          {%- assign chain_product = prod -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if chain_product -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
+
+{%- comment -%} Debug: log whether chain product was found {%- endcomment -%}
+<script>
+  console.log('[Chain Customization Snippet] Chain product lookup result:', {
+    found: {% if chain_product and chain_product.id %}true{% else %}false{% endif %},
+    product_id: '{% if chain_product and chain_product.id %}{{ chain_product.id }}{% else %}null{% endif %}',
+    product_handle: '{% if chain_product and chain_product.handle %}{{ chain_product.handle }}{% else %}null{% endif %}'
+  });
+</script>
+
+{%- comment -%} Check if chain product exists (works for draft/unlisted products) {%- endcomment -%}
+{%- if chain_product and chain_product.id -%}
+  <div class="chain-customization-section" data-chain-customization-container>
+    
+    <style>
+      /* Hide variant pill text only for Chain Color (images are shown instead) */
+      .chain-customization-section .chain-color-fieldset .variant-pill-text {
+        display: none;
+      }
+      /* Keep variant pill text visible for Chain Size */
+      .chain-customization-section .chain-option-fieldset:not(.chain-color-fieldset) .variant-pill-text {
+        display: inline;
+      }
+      /* Grey out unselected chain color variants */
+      .chain-customization-section .chain-color-fieldset input[type="radio"]:not(:checked) + label {
+        opacity: 0.7;
+        transition: opacity 0.2s ease;
+      }
+      .chain-customization-section .chain-color-fieldset input[type="radio"]:checked + label {
+        opacity: 1;
+      }
+    </style>
+    
+    {%- unless chain_product.has_only_default_variant -%}
+      {%- for option in chain_product.options_with_values -%}
+        {%- assign option_name_lower = option.name | downcase -%}
+        {%- assign is_chain_color = false -%}
+        {%- if option_name_lower == 'chain color' or option_name_lower == 'chain colour' -%}
+          {%- assign is_chain_color = true -%}
+        {%- endif -%}
+        
+        <fieldset class="product-form__input chain-option-fieldset{% if is_chain_color %} chain-color-fieldset{% endif %}" data-chain-option="{{ option.position }}">
+          <legend class="form__label" {% if option_name_lower == 'chain size' %}style="display: flex; align-items: center; gap: 0.5rem;"{% endif %}>
+            {{ option.name }}
+            {%- if option_name_lower == 'chain size' -%}
+              <div class="chain-size-info-wrapper" style="position: relative;">
+                <button 
+                  type="button" 
+                  class="variant-info-button"
+                  data-chain-size-info="chain-size-info-{{ section.id }}"
+                  aria-label="Chain size information"
+                  style="background: none; border: none; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background-color: rgba(0,0,0,0.1);"
+                >
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7 0C3.134 0 0 3.134 0 7C0 10.866 3.134 14 7 14C10.866 14 14 10.866 14 7C14 3.134 10.866 0 7 0ZM7.7 10.5H6.3V6.3H7.7V10.5ZM7 5.25C6.58579 5.25 6.25 4.91421 6.25 4.5C6.25 4.08579 6.58579 3.75 7 3.75C7.41421 3.75 7.75 4.08579 7.75 4.5C7.75 4.91421 7.41421 5.25 7 5.25Z" fill="currentColor"/>
+                  </svg>
+                </button>
+                <div 
+                  id="chain-size-info-{{ section.id }}" 
+                  class="chain-size-hover-modal"
+                  role="tooltip"
+                  aria-hidden="true"
+                >
+                  <img 
+                    src="https://cdn.shopify.com/s/files/1/0636/3679/9745/files/lenghts-cm.webp?v=1770789390"
+                    alt="Chain lengths information"
+                    width="300"
+                    height="200"
+                    style="width: 100%; height: auto; display: block;"
+                    loading="lazy"
+                  >
+                </div>
+              </div>
+            {%- endif -%}
+          </legend>
+          
+          {%- for value in option.values -%}
+            {%- comment -%} Find first variant that matches this option value (for image display) {%- endcomment -%}
+            {%- assign variant_for_value = null -%}
+            {%- assign option_index = option.position | minus: 1 -%}
+            
+            {%- for variant in chain_product.variants -%}
+              {%- if variant.options[option_index] == value -%}
+                {%- assign variant_for_value = variant -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+            
+            {%- comment -%} Auto-select chain color that matches device color {%- endcomment -%}
+            {%- assign should_check = false -%}
+            {%- if is_chain_color -%}
+              {%- comment -%}
+                Primary preselection: use main product metafield custom.product_handle
+                TO_Rose  -> preselect "Rose Gold"
+                TO_Black -> preselect "Black"
+                TO_Gold  -> preselect "Gold" (but NOT "Rose Gold")
+                TO_Plat  -> preselect "Platinum"
+              {%- endcomment -%}
+              {%- assign preselect_key = product.metafields.custom.product_handle | strip -%}
+              {%- assign chain_color_lower = value | downcase | strip -%}
+              
+              {%- case preselect_key -%}
+                {%- when 'TO_Rose' -%}
+                  {%- if chain_color_lower contains 'rose' -%}
+                    {%- assign should_check = true -%}
+                  {%- endif -%}
+                {%- when 'TO_Black' -%}
+                  {%- if chain_color_lower contains 'black' -%}
+                    {%- assign should_check = true -%}
+                  {%- endif -%}
+                {%- when 'TO_Gold' -%}
+                  {%- if chain_color_lower contains 'gold' -%}
+                    {%- unless chain_color_lower contains 'rose' -%}
+                      {%- assign should_check = true -%}
+                    {%- endunless -%}
+                  {%- endif -%}
+                {%- when 'TO_Plat' -%}
+                  {%- if chain_color_lower contains 'plat' -%}
+                    {%- assign should_check = true -%}
+                  {%- endif -%}
+              {%- endcase -%}
+
+              {%- comment -%}
+                Fallback (legacy behaviour): if metafield did not select anything,
+                try matching the main product's selected color option.
+              {%- endcomment -%}
+              {%- if should_check == false -%}
+                {%- assign device_color = null -%}
+                {%- assign selected_variant = product.selected_or_first_available_variant -%}
+                {%- if selected_variant -%}
+                  {%- for main_option in product.options_with_values -%}
+                    {%- assign main_option_lower = main_option.name | downcase -%}
+                    {%- if main_option_lower == 'color' or main_option_lower == 'colour' -%}
+                      {%- assign color_option_index = main_option.position | minus: 1 -%}
+                      {%- if selected_variant.options[color_option_index] -%}
+                        {%- assign device_color = selected_variant.options[color_option_index] -%}
+                      {%- endif -%}
+                      {%- break -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {%- if device_color -%}
+                  {%- assign device_color_lower = device_color | downcase | strip -%}
+                  {%- if device_color_lower == chain_color_lower -%}
+                    {%- assign should_check = true -%}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- else -%}
+  {%- comment -%} Default Chain Size to 20 inches {%- endcomment -%}
+  {%- if option_name_lower == 'chain size' -%}
+    {%- assign size_lower = value | downcase | strip -%}
+    {%- if size_lower == '20 inches'
+      or size_lower == '20 inch'
+      or size_lower == '20 in'
+      or size_lower == '20"'
+      or size_lower contains '20'
+    -%}
+      {%- assign should_check = true -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- if option.selected_value == value -%}
+      {%- assign should_check = true -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+
+            
+            <input
+              type="radio"
+              id="Chain-{{ section.id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+              name="chain-{{ option.name | handle }}"
+              value="{{ value | escape }}"
+              data-chain-option-position="{{ option.position }}"
+              data-chain-variant-id="{% if variant_for_value %}{{ variant_for_value.id }}{% endif %}"
+              data-chain-product-id="{{ chain_product.id }}"
+              {% if should_check %}
+                checked
+              {% endif %}
+            >
+            
+            <label 
+              for="Chain-{{ section.id }}-{{ option.name | handle }}-{{ forloop.index0 }}"
+              class="{% if is_chain_color %}variant-pill--with-image{% endif %}"
+              data-option-value="{{ value | escape }}"
+            >
+              <span class="variant-pill-text">{{ value }}</span>
+              {%- if is_chain_color -%}
+                <span class="variant-tooltip" aria-hidden="true">{{ value }}</span>
+              {%- endif -%}
+            </label>
+          {%- endfor -%}
+        </fieldset>
+      {%- endfor -%}
+      
+      <script type="application/json" id="ChainVariants-{{ section.id }}">
+        {{ chain_product.variants | json }}
+      </script>
+      
+      <script type="application/json" id="ChainProduct-{{ section.id }}">
+        {
+          "id": {{ chain_product.id }},
+          "handle": "{{ chain_product.handle }}",
+          "title": {{ chain_product.title | json }}
+        }
+      </script>
+      
+      <script>
+        (function() {
+          function loadChainVariantImages() {
+            console.log('Loading chain variant images...');
+            const variantsData = document.getElementById('ChainVariants-{{ section.id }}');
+            if (!variantsData) {
+              console.error('Chain variants data not found');
+              return;
+            }
+            
+            try {
+              const variants = JSON.parse(variantsData.textContent);
+              console.log('Chain variants loaded:', variants.length);
+              
+              // Find Chain Color fieldset (option name contains "chain color" or "chain colour")
+              let chainColorFieldset = null;
+              const fieldsets = document.querySelectorAll('[data-chain-customization-container] fieldset[data-chain-option]');
+              fieldsets.forEach(function(fieldset) {
+                const legend = fieldset.querySelector('.form__label');
+                if (legend) {
+                  const legendText = legend.textContent.trim().toLowerCase();
+                  if (legendText.includes('chain color') || legendText.includes('chain colour')) {
+                    chainColorFieldset = fieldset;
+                  }
+                }
+              });
+              
+              if (!chainColorFieldset) {
+                console.warn('Chain Color fieldset not found');
+                return;
+              }
+              
+              const labels = chainColorFieldset.querySelectorAll('label.variant-pill--with-image');
+              console.log('Found chain color labels:', labels.length);
+              
+              labels.forEach(function(label) {
+                const radio = label.previousElementSibling;
+                if (!radio || radio.type !== 'radio') {
+                  console.warn('Radio not found for chain label');
+                  return;
+                }
+                
+                const optionValue = radio.value;
+                const optionPosition = parseInt(radio.getAttribute('data-chain-option-position')) - 1;
+                
+                // Find any variant that has this color value (regardless of size)
+                // This is because Chain Color and Chain Size are separate options
+                const matchingVariant = variants.find(function(variant) {
+                  if (variant.options && variant.options.length > optionPosition) {
+                    return variant.options[optionPosition] === optionValue;
+                  }
+                  return false;
+                });
+                
+                if (matchingVariant) {
+                  console.log('Found chain variant:', matchingVariant.id, 'featured_media:', matchingVariant.featured_media);
+                  
+                  // Helper to make URL absolute for CSS background usage
+                  function absoluteUrl(url) {
+                    if (!url) return url;
+                    if (url.indexOf('//') === 0) return window.location.protocol + url;
+                    if (url.indexOf('/') === 0) return window.location.origin + url;
+                    return url;
+                  }
+                  
+                  // Clear any previous classes/properties
+                  label.classList.remove('has-variant-bg');
+                  label.style.removeProperty('--variant-pill-bg');
+                  
+                  if (matchingVariant.featured_media) {
+                    const productId = {{ chain_product.id }};
+                    let bgUrl = '/products/' + productId + '/variants/' + matchingVariant.id + '/image?width=120';
+                    bgUrl = absoluteUrl(bgUrl);
+                    
+                    // Add classes and set CSS var using absolute URL
+                    label.classList.add('variant-pill--with-image', 'has-variant-bg');
+                    label.style.setProperty('--variant-pill-bg', 'url("' + bgUrl + '")');
+                    console.log('Set chain background image for variant:', matchingVariant.id, 'URL:', bgUrl);
+                    
+                    // Fallback: if preview_image exists, overwrite with a direct preview URL
+                    if (matchingVariant.featured_media.preview_image) {
+                      const previewImg = matchingVariant.featured_media.preview_image;
+                      let previewUrl = null;
+                      if (previewImg.src) previewUrl = previewImg.src;
+                      else if (previewImg.url) previewUrl = previewImg.url;
+                      if (previewUrl) {
+                        previewUrl = absoluteUrl(previewUrl);
+                        label.style.setProperty('--variant-pill-bg', 'url("' + previewUrl + '")');
+                        console.log('Set chain preview background for variant:', matchingVariant.id, 'URL:', previewUrl);
+                      }
+                    }
+                  } else {
+                    // No image for this variant
+                    label.classList.remove('variant-pill--with-image', 'has-variant-bg');
+                    label.style.removeProperty('--variant-pill-bg');
+                    console.log('No featured_media for chain variant:', matchingVariant.id, '- cleared pill background');
+                  }
+                } else {
+                  console.warn('Chain variant not found for color value:', optionValue);
+                }
+              });
+            } catch (e) {
+              console.error('Error loading chain variant images:', e);
+            }
+          }
+          
+          // Auto-select chain color based on device color
+          function autoSelectChainColor() {
+            const chainSection = document.querySelector('[data-chain-customization-container]');
+            if (!chainSection) return;
+            
+            // Find chain color fieldset
+            const chainColorFieldset = chainSection.querySelector('.chain-color-fieldset');
+            if (!chainColorFieldset) return;
+            
+            // Get main product's selected variant color
+            const mainProductForm = document.querySelector('form[data-type="add-to-cart-form"]');
+            if (!mainProductForm) return;
+            
+            // Try to get color from variant picker
+            let deviceColor = null;
+            const mainVariantRadios = document.querySelectorAll('variant-radios input[type="radio"]:checked');
+            if (mainVariantRadios.length > 0) {
+              // Find color option
+              mainVariantRadios.forEach(function(radio) {
+                const fieldset = radio.closest('fieldset');
+                if (fieldset) {
+                  const legend = fieldset.querySelector('.form__label');
+                  if (legend) {
+                    const legendText = legend.textContent.trim().toLowerCase();
+                    if (legendText === 'color' || legendText === 'colour') {
+                      deviceColor = radio.value;
+                    }
+                  }
+                }
+              });
+            }
+            
+            // If no color found from radios, try to get from selected variant
+            if (!deviceColor) {
+              const variantData = document.getElementById('ProductVariants-{{ section.id }}');
+              if (variantData) {
+                try {
+                  const variants = JSON.parse(variantData.textContent);
+                  const mainVariantInput = mainProductForm.querySelector('[name="id"]');
+                  if (mainVariantInput && mainVariantInput.value) {
+                    const selectedVariant = variants.find(function(v) {
+                      return v.id == mainVariantInput.value;
+                    });
+                    if (selectedVariant && selectedVariant.options) {
+                      // Find color option position in main product
+                      const mainFieldsets = document.querySelectorAll('variant-radios fieldset');
+                      mainFieldsets.forEach(function(fieldset, index) {
+                        const legend = fieldset.querySelector('.form__label');
+                        if (legend) {
+                          const legendText = legend.textContent.trim().toLowerCase();
+                          if ((legendText === 'color' || legendText === 'colour') && selectedVariant.options[index]) {
+                            deviceColor = selectedVariant.options[index];
+                          }
+                        }
+                      });
+                    }
+                  }
+                } catch (e) {
+                  console.error('Error parsing variants:', e);
+                }
+              }
+            }
+            
+            // If still no color, use first available
+            if (!deviceColor) {
+              const firstColorFieldset = document.querySelector('variant-radios fieldset .form__label');
+              if (firstColorFieldset) {
+                const legendText = firstColorFieldset.textContent.trim().toLowerCase();
+                if (legendText === 'color' || legendText === 'colour') {
+                  const firstColorRadio = firstColorFieldset.closest('fieldset').querySelector('input[type="radio"]');
+                  if (firstColorRadio) {
+                    deviceColor = firstColorRadio.value;
+                  }
+                }
+              }
+            }
+            
+            // Match and select chain color
+            if (deviceColor) {
+              const deviceColorLower = deviceColor.toLowerCase().trim();
+              const chainColorRadios = chainColorFieldset.querySelectorAll('input[type="radio"]');
+              
+              chainColorRadios.forEach(function(radio) {
+                const chainColorLower = radio.value.toLowerCase().trim();
+                if (chainColorLower === deviceColorLower) {
+                  radio.checked = true;
+                  radio.dispatchEvent(new Event('change', { bubbles: true }));
+                  console.log('Auto-selected chain color:', radio.value, 'to match device color:', deviceColor);
+                }
+              });
+            }
+          }
+          
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+              loadChainVariantImages();
+              setTimeout(autoSelectChainColor, 200);
+            });
+          } else {
+            setTimeout(function() {
+              loadChainVariantImages();
+              setTimeout(autoSelectChainColor, 200);
+            }, 100);
+          }
+          
+          // Also auto-select when main product variant changes
+          document.addEventListener('change', function(e) {
+            if (e.target.closest('variant-radios') && e.target.type === 'radio') {
+              setTimeout(autoSelectChainColor, 100);
+            }
+          });
+        })();
+      </script>
+    {%- endunless -%}
+  </div>
+{%- else -%}
+  <script>
+    console.error('[Chain Customization Snippet] ❌ Chain product with handle "chain-custom" could not be found!');
+  </script>
+{%- endif -%}
+

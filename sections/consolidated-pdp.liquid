@@ -1,0 +1,1013 @@
+{%- liquid
+  assign pendant_black_product = all_products['one-in-black-nickel']
+  assign pendant_rose_product = all_products['one-in-rose-gold']
+  assign pendant_gold_product = all_products['one-gold-plated']
+  assign pendant_platinum_product = all_products['one-platinum-plated']
+
+  assign necklace_product = nil
+  if section.settings.necklace_product != blank
+    assign necklace_product = all_products[section.settings.necklace_product]
+  endif
+
+  assign engraving_product = nil
+  if section.settings.engraving_product != blank
+    assign engraving_product = all_products[section.settings.engraving_product]
+  endif
+
+  assign necklace_color_values = nil
+  assign necklace_length_values = nil
+  if necklace_product
+    for option in necklace_product.options_with_values
+      if option.position == 1
+        assign necklace_color_values = option.values
+      elsif option.position == 2
+        assign necklace_length_values = option.values
+      endif
+    endfor
+  endif
+-%}
+
+<style>
+    .variant-selector-wrapper {
+      padding: 40px 20px;
+      background-color: #f5f3f0;
+    }
+    
+    .variant-selector-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      width: 100%;
+    }
+    
+    .variant-selector-left {
+      max-width: 480px;
+    }
+    
+    .variant-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .variant-option {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      position: relative;
+    }
+    
+    .variant-option:hover {
+      border-color: #c5c5c5;
+    }
+    
+    .variant-option.selected {
+      border: 2px solid #1a365d;
+      background: #f9f8f6;
+    }
+    
+    .variant-option-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    
+    .variant-color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    
+    .variant-color-dot.black { background-color: #3d3d3d; }
+    .variant-color-dot.rose { background-color: #d4a574; }
+    .variant-color-dot.gold { background-color: #d4a017; }
+    .variant-color-dot.platinum { background-color: #a8b5c4; }
+    
+    .variant-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1a1a1a;
+      flex-grow: 1;
+    }
+    
+    .variant-checkmark {
+      opacity: 0;
+      color: #666;
+      transition: opacity 0.2s ease;
+    }
+    
+    .variant-option.selected .variant-checkmark {
+      opacity: 1;
+    }
+    
+    .variant-price {
+      font-size: 14px;
+      color: #666;
+      display: block;
+      margin-left: 30px;
+    }
+    
+    .variant-description-box {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    
+    .variant-description-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin: 0 0 8px 0;
+    }
+    
+    .variant-description-tagline {
+      font-size: 14px;
+      color: #666;
+      margin: 0 0 20px 0;
+      line-height: 1.5;
+    }
+    
+    .variant-features-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .variant-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: #444;
+      margin-bottom: 12px;
+    }
+    
+    .variant-feature-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .feature-check {
+      color: #666;
+      flex-shrink: 0;
+    }
+    
+    .add-to-cart-btn {
+      width: 100%;
+      background: #1a1a1a;
+      color: #ffffff;
+      border: none;
+      border-radius: 50px;
+      padding: 18px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+      margin-bottom: 12px;
+    }
+    
+    .add-to-cart-btn:hover {
+      background: #333;
+    }
+    
+    .add-to-cart-btn:disabled {
+      background: #666;
+      cursor: wait;
+    }
+    
+    .shop-all-btn {
+      width: 100%;
+      background: #ffffff;
+      color: #1a1a1a;
+      border: 1px solid #e5e5e5;
+      border-radius: 50px;
+      padding: 18px 32px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    
+    .shop-all-btn:hover {
+      background: #f9f9f9;
+      border-color: #ccc;
+    }
+    
+    .variant-selector-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .product-image-container {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+    }
+    
+    .product-variant-image {
+      width: 100%;
+      height: auto;
+      max-height: 500px;
+      object-fit: contain;
+      transition: opacity 0.3s ease;
+    }
+    
+    @media (max-width: 968px) {
+      .variant-selector-container {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .variant-selector-left {
+        max-width: 100%;
+        order: 2;
+      }
+      .variant-selector-right {
+        order: 1;
+      }
+      .product-image-container {
+        max-width: 300px;
+        margin: 0 auto;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .variant-selector-wrapper {
+        padding: 20px 16px;
+      }
+      .variant-options-grid {
+        grid-template-columns: 1fr;
+      }
+      .variant-option {
+        padding: 14px 16px;
+      }
+      .variant-description-box {
+        padding: 20px;
+      }
+      .add-to-cart-btn,
+      .shop-all-btn {
+        padding: 16px 24px;
+        font-size: 15px;
+      }
+    }
+
+    .necklace-selector-block {
+      margin-bottom: 20px;
+    }
+
+    .necklace-selector-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #1a1a1a;
+    }
+
+    .necklace-color-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .necklace-color-pill {
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .necklace-color-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .necklace-color-pill.selected {
+      border-color: #1a365d;
+    }
+
+    .necklace-color-checkmark {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1a1a;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .necklace-color-pill.selected .necklace-color-checkmark {
+      opacity: 1;
+    }
+
+    .necklace-length-selector {
+      margin-bottom: 16px;
+    }
+
+    .necklace-length-label-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .necklace-length-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    .necklace-length-info {
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      color: #666666;
+      position: relative;
+    }
+
+    .necklace-length-info svg {
+      display: block;
+    }
+
+    .necklace-length-tooltip {
+      position: absolute;
+      top: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      padding: 8px;
+      z-index: 30;
+      width: 260px;
+      display: none;
+    }
+
+    .necklace-length-tooltip img {
+      max-width: 100%;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .necklace-length-info.is-active .necklace-length-tooltip {
+      display: block;
+    }
+
+    .necklace-length-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .necklace-length-option {
+      min-width: 60px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .necklace-length-option.selected {
+      border-color: #1a365d;
+      background: #f3f4f6;
+    }
+
+    .engraving-addon {
+      margin-top: 10px;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e5e5e5;
+      background-color: #fafafa;
+    }
+
+    .engraving-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      color: #1a1a1a;
+      cursor: pointer;
+    }
+
+    .engraving-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .engraving-toggle input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+
+    .engraving-price {
+      font-weight: 500;
+      font-size: 14px;
+      color: #1a1a1a;
+    }
+
+    .engraving-input-wrapper {
+      margin-top: 8px;
+    }
+
+    .engraving-input-wrapper.is-hidden {
+      display: none;
+    }
+
+    .engraving-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #d4d4d4;
+      font-size: 14px;
+      background-color: #ffffff;
+    }
+
+    .bundle-error-message {
+      font-size: 13px;
+      color: #b91c1c;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    .bundle-error-message.is-visible {
+      visibility: visible;
+    }
+    </style>
+    
+    <div id="pendant-bundle-{{ section.id }}" class="variant-selector-wrapper" data-section-id="{{ section.id }}">
+      <div class="variant-selector-container">
+        <div class="variant-selector-left">
+          <div class="variant-options-grid">
+            <button class="variant-option" data-handle="one-in-black-nickel" data-variant-id="{% if pendant_black_product %}{{ pendant_black_product.selected_or_first_available_variant.id }}{% endif %}" data-price-display="{% if pendant_black_product %}{{ pendant_black_product.price | money | escape }}{% else %}$199{% endif %}" data-title="Black Nickel" data-tagline="Sleek and understated. Perfect for everyday wear." data-image="https://theonedevice.com/cdn/shop/files/Black_Nickel-Engraved-v3-2025.png?v=1765384562">
+              <div class="variant-option-header">
+                <span class="variant-color-dot black"></span>
+                <span class="variant-name">Black Nickel</span>
+                <span class="variant-checkmark">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16.6667 5L7.50001 14.1667L3.33334 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </span>
+              </div>
+              <span class="variant-price">{% if pendant_black_product %}{{ pendant_black_product.price | money }}{% else %}$199{% endif %}</span>
+            </button>
+    
+            <button class="variant-option selected" data-handle="one-in-rose-gold" data-variant-id="{% if pendant_rose_product %}{{ pendant_rose_product.selected_or_first_available_variant.id }}{% endif %}" data-price-display="{% if pendant_rose_product %}{{ pendant_rose_product.price | money | escape }}{% else %}$249{% endif %}" data-title="Rose Gold" data-tagline="Warm elegance with a touch of luxury." data-image="https://theonedevice.com/cdn/shop/files/Rose_Gold-Engraved-v3-2025.png?v=1765384510">
+              <div class="variant-option-header">
+                <span class="variant-color-dot rose"></span>
+                <span class="variant-name">Rose Gold</span>
+                <span class="variant-checkmark">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16.6667 5L7.50001 14.1667L3.33334 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </span>
+              </div>
+              <span class="variant-price">{% if pendant_rose_product %}{{ pendant_rose_product.price | money }}{% else %}$249{% endif %}</span>
+            </button>
+    
+            <button class="variant-option" data-handle="one-gold-plated" data-variant-id="{% if pendant_gold_product %}{{ pendant_gold_product.selected_or_first_available_variant.id }}{% endif %}" data-price-display="{% if pendant_gold_product %}{{ pendant_gold_product.price | money | escape }}{% else %}$329{% endif %}" data-title="24K Gold" data-tagline="Timeless sophistication in premium gold." data-image="https://theonedevice.com/cdn/shop/files/Gold-Engraved-v3-2025.png?v=1765384683">
+              <div class="variant-option-header">
+                <span class="variant-color-dot gold"></span>
+                <span class="variant-name">24K Gold</span>
+                <span class="variant-checkmark">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16.6667 5L7.50001 14.1667L3.33334 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </span>
+              </div>
+              <span class="variant-price">{% if pendant_gold_product %}{{ pendant_gold_product.price | money }}{% else %}$329{% endif %}</span>
+            </button>
+    
+            <button class="variant-option" data-handle="one-platinum-plated" data-variant-id="{% if pendant_platinum_product %}{{ pendant_platinum_product.selected_or_first_available_variant.id }}{% endif %}" data-price-display="{% if pendant_platinum_product %}{{ pendant_platinum_product.price | money | escape }}{% else %}$379{% endif %}" data-title="Platinum" data-tagline="Ultimate luxury. Our finest offering." data-image="https://theonedevice.com/cdn/shop/files/Platinum-Engraved-v4-2025.png?v=1765384617">
+              <div class="variant-option-header">
+                <span class="variant-color-dot platinum"></span>
+                <span class="variant-name">Platinum</span>
+                <span class="variant-checkmark">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16.6667 5L7.50001 14.1667L3.33334 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </span>
+              </div>
+              <span class="variant-price">{% if pendant_platinum_product %}{{ pendant_platinum_product.price | money }}{% else %}$379{% endif %}</span>
+            </button>
+          </div>
+
+          {% if necklace_product and necklace_color_values %}
+            <div class="necklace-selector-block">
+              <div class="necklace-selector-title">Necklace Color</div>
+              <div class="necklace-color-pills">
+                {% for color_value in necklace_color_values %}
+                  {% assign color_variant = nil %}
+                  {% for v in necklace_product.variants %}
+                    {% if v.option1 == color_value %}
+                      {% assign color_variant = v %}
+                      {% break %}
+                    {% endif %}
+                  {% endfor %}
+                  {% if color_variant %}
+                    {% assign color_image = color_variant.featured_image | default: color_variant.image | default: necklace_product.featured_image %}
+                    <button
+                      type="button"
+                      class="necklace-color-pill{% if forloop.first %} selected{% endif %}"
+                      aria-label="{{ color_value | escape }}"
+                      data-color="{{ color_value | escape }}"
+                      style="background-image: url('{{ color_image | img_url: '300x300' }}');background-size: 50px;"
+                    >
+                      <span class="necklace-color-checkmark">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.6667 4L6.33333 10.3333L3.33333 7.33333" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                    </button>
+                  {% endif %}
+                {% endfor %}
+              </div>
+  
+              <div class="necklace-length-selector">
+                <div class="necklace-length-label-row">
+                  <span class="necklace-length-label">Chain Size</span>
+                  <button type="button" class="necklace-length-info" aria-label="Chain length info">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 14.6666C11.6819 14.6666 14.6667 11.6819 14.6667 7.99998C14.6667 4.31808 11.6819 1.33331 8 1.33331C4.3181 1.33331 1.33334 4.31808 1.33334 7.99998C1.33334 11.6819 4.3181 14.6666 8 14.6666Z" stroke="currentColor" stroke-width="1.2"/><path d="M8 5.33331V8.66665" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M8 10.6666H8.00667" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    <div class="necklace-length-tooltip">
+                      <img src="https://cdn.shopify.com/s/files/1/0636/3679/9745/files/bf65cebb-d318-43e9-9ef5-77d8fc80ee25.jpg" alt="Necklace chain length guide">
+                    </div>
+                  </button>
+                </div>
+                <div class="necklace-length-options">
+                  {% if necklace_length_values %}
+                    {% for length_value in necklace_length_values %}
+                      <button
+                        type="button"
+                        class="necklace-length-option"
+                        data-length="{{ length_value | escape }}"
+                      >
+                        {{ length_value }}
+                      </button>
+                    {% endfor %}
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endif %}
+    
+          <div class="variant-description-box">
+            <h3 class="variant-description-title">Rose Gold</h3>
+            <p class="variant-description-tagline">Warm elegance with a touch of luxury.</p>
+            <ul class="variant-features-list">
+              <li class="variant-feature-item">
+                <svg class="feature-check" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.3333 4L6.00001 11.3333L2.66667 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Includes all 9 Solfeggio frequencies</span>
+              </li>
+              <li class="variant-feature-item">
+                <svg class="feature-check" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.3333 4L6.00001 11.3333L2.66667 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Phototherapy built-in</span>
+              </li>
+              <li class="variant-feature-item">
+                <svg class="feature-check" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.3333 4L6.00001 11.3333L2.66667 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>30-day satisfaction guarantee</span>
+              </li>
+            </ul>
+          </div>
+
+          {% if engraving_product %}
+          <div class="engraving-addon engraving-addon-container" data-engraving-variant-id="{{ engraving_product.variants.first.id }}">
+            <label class="engraving-toggle">
+              <span class="engraving-toggle-left">
+                <input type="checkbox" class="engraving-checkbox">
+                <span>Add engraving</span>
+              </span>
+              <span class="engraving-price">{{ engraving_product.price | money }}</span>
+            </label>
+            <div class="engraving-input-wrapper is-hidden">
+              <input type="text" class="engraving-input" placeholder="Enter engraving text" maxlength="50">
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="bundle-error-message" role="status" aria-live="polite"></div>
+
+          {% if necklace_product and necklace_color_values %}
+          <script type="application/json" id="necklace-bundle-data-{{ section.id }}" class="pendant-bundle-necklace-data">
+            {
+              "colors": [
+                {% for color_value in necklace_color_values %}
+                  {% assign color_variants = necklace_product.variants | where: 'option1', color_value %}
+                  {% assign first_variant = color_variants | first %}
+                  {% assign color_image = first_variant.featured_image | default: first_variant.image | default: necklace_product.featured_image %}
+                  {
+                    "title": {{ color_value | json }},
+                    "image": {{ color_image | img_url: '300x300' | json }},
+                    "lengths": [
+                      {% for v in color_variants %}
+                        {
+                          "label": {{ v.option2 | json }},
+                          "id": {{ v.id | json }},
+                          "available": {{ v.available | json }}
+                        }{% unless forloop.last %},{% endunless %}
+                      {% endfor %}
+                    ]
+                  }{% unless forloop.last %},{% endunless %}
+                {% endfor %}
+              ]
+            }
+          </script>
+          {% endif %}
+
+          <button type="button" class="add-to-cart-btn" id="add-to-cart-btn">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2.5 3.33334H3.89583L4.29167 5.41667M5.41667 10.8333H14.5833L17.0833 5.41667H4.29167M5.41667 10.8333L4.29167 5.41667M5.41667 10.8333L3.79167 12.4583C3.16667 13.0833 3.60417 14.1667 4.47917 14.1667H14.5833M14.5833 14.1667C13.6625 14.1667 12.9167 14.9125 12.9167 15.8333C12.9167 16.7542 13.6625 17.5 14.5833 17.5C15.5042 17.5 16.25 16.7542 16.25 15.8333C16.25 14.9125 15.5042 14.1667 14.5833 14.1667ZM6.66667 15.8333C6.66667 16.7542 5.92083 17.5 5 17.5C4.07917 17.5 3.33333 16.7542 3.33333 15.8333C3.33333 14.9125 4.07917 14.1667 5 14.1667C5.92083 14.1667 6.66667 14.9125 6.66667 15.8333Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span class="btn-text">Add to Cart – {% if pendant_rose_product %}{{ pendant_rose_product.price | money }}{% else %}$249{% endif %}</span>
+          </button>
+    
+          <a href="{{routes.collections_url}}/one" class="shop-all-btn">Shop All Products</a>
+        </div>
+    
+        <div class="variant-selector-right">
+          <div class="product-image-container">
+            <img id="product-image" class="product-variant-image" src="https://theonedevice.com/cdn/shop/files/Rose_Gold-Engraved-v3-2025.png?v=1765384510" alt="Rose Gold Pendant">
+          </div>
+        </div>
+        {% render 'icon-boxes' %}
+      </div>
+    </div>
+    
+    <script>
+    (function() {
+      const sectionEl = document.getElementById('pendant-bundle-{{ section.id }}');
+      if (!sectionEl) return;
+
+      let selectedHandle = 'one-in-rose-gold';
+      let selectedPendantVariantId = null;
+
+      const variantButtons = sectionEl.querySelectorAll('.variant-option');
+      const productImage = sectionEl.querySelector('#product-image');
+      const descriptionTitle = sectionEl.querySelector('.variant-description-title');
+      const descriptionTagline = sectionEl.querySelector('.variant-description-tagline');
+      const addToCartBtn = sectionEl.querySelector('#add-to-cart-btn');
+      const btnText = sectionEl.querySelector('.btn-text');
+      const errorMessageEl = sectionEl.querySelector('.bundle-error-message');
+
+      // Necklace UI elements and state
+      const necklaceDataEl = sectionEl.querySelector('#necklace-bundle-data-{{ section.id }}');
+      const necklaceColorPills = sectionEl.querySelectorAll('.necklace-color-pill');
+      const necklaceLengthContainer = sectionEl.querySelector('.necklace-length-options');
+      let necklaceData = null;
+      let selectedNecklaceColor = null;
+      let selectedNecklaceLength = null;
+      let selectedNecklaceVariantId = null;
+
+      // Engraving UI elements and state
+      const engravingContainer = sectionEl.querySelector('.engraving-addon-container');
+      const engravingCheckbox = sectionEl.querySelector('.engraving-checkbox');
+      const engravingInputWrapper = sectionEl.querySelector('.engraving-input-wrapper');
+      const engravingInput = sectionEl.querySelector('.engraving-input');
+      const engravingVariantId = engravingContainer && engravingContainer.dataset.engravingVariantId
+        ? parseInt(engravingContainer.dataset.engravingVariantId, 10)
+        : null;
+
+      const lengthInfoButton = sectionEl.querySelector('.necklace-length-info');
+
+      const clearError = () => {
+        if (errorMessageEl) {
+          errorMessageEl.textContent = '';
+          errorMessageEl.classList.remove('is-visible');
+        }
+      };
+
+      const showError = (message) => {
+        if (errorMessageEl) {
+          errorMessageEl.textContent = message;
+          errorMessageEl.classList.add('is-visible');
+        }
+      };
+
+      if (necklaceDataEl && necklaceDataEl.textContent.trim().length) {
+        try {
+          necklaceData = JSON.parse(necklaceDataEl.textContent);
+        } catch (e) {
+          console.warn('Unable to parse necklace bundle data', e);
+        }
+      }
+
+      const findNecklaceVariantId = (color, lengthLabel) => {
+        if (!necklaceData || !necklaceData.colors) return null;
+        const colorGroup = necklaceData.colors.find((c) => c.title === color);
+        if (!colorGroup || !colorGroup.lengths) return null;
+        const lengthEntry = colorGroup.lengths.find((l) => l.label === lengthLabel);
+        return lengthEntry ? lengthEntry.id : null;
+      };
+
+      // Initialize pendant selected variant from preselected card
+      variantButtons.forEach((button) => {
+        if (button.classList.contains('selected')) {
+          const vId = button.getAttribute('data-variant-id');
+          if (vId) {
+            selectedPendantVariantId = parseInt(vId, 10);
+          }
+          selectedHandle = button.dataset.handle;
+        }
+      });
+
+      // Pendant selector behaviour (UI only; variant id is pre-rendered via data-variant-id)
+      variantButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          variantButtons.forEach(btn => btn.classList.remove('selected'));
+          this.classList.add('selected');
+          clearError();
+
+          selectedHandle = this.dataset.handle;
+          const priceDisplay = this.dataset.priceDisplay;
+          const title = this.dataset.title;
+          const tagline = this.dataset.tagline;
+          const imageSrc = this.dataset.image;
+          const variantIdAttr = this.getAttribute('data-variant-id');
+
+          if (variantIdAttr) {
+            selectedPendantVariantId = parseInt(variantIdAttr, 10);
+          }
+
+          if (productImage && imageSrc) {
+            productImage.src = imageSrc;
+            productImage.alt = title || '';
+          }
+          if (descriptionTitle && title) descriptionTitle.textContent = title;
+          if (descriptionTagline && tagline) descriptionTagline.textContent = tagline;
+          if (priceDisplay) {
+            btnText.textContent = 'Add to Cart – ' + priceDisplay;
+          }
+        });
+      });
+
+      // Chain length buttons are rendered via Liquid; JS only wires up behaviour below.
+
+      // Necklace color selection
+      necklaceColorPills.forEach((pill) => {
+        pill.addEventListener('click', function() {
+          necklaceColorPills.forEach((p) => p.classList.remove('selected'));
+          this.classList.add('selected');
+          clearError();
+
+          selectedNecklaceColor = this.getAttribute('data-color');
+
+          if (selectedNecklaceLength) {
+            const vId = findNecklaceVariantId(selectedNecklaceColor, selectedNecklaceLength);
+            selectedNecklaceVariantId = vId ? parseInt(vId, 10) : null;
+          }
+        });
+      });
+
+      // Necklace length selection
+      if (necklaceLengthContainer) {
+        necklaceLengthContainer.addEventListener('click', (event) => {
+          const target = event.target;
+          if (!target || !target.classList.contains('necklace-length-option')) return;
+
+          const lengthLabel = target.dataset.length;
+          if (!lengthLabel) return;
+
+          const buttons = necklaceLengthContainer.querySelectorAll('.necklace-length-option');
+          buttons.forEach((btn) => btn.classList.remove('selected'));
+          target.classList.add('selected');
+          clearError();
+
+          selectedNecklaceLength = lengthLabel;
+
+          if (!selectedNecklaceColor && necklaceData && necklaceData.colors && necklaceData.colors.length) {
+            selectedNecklaceColor = necklaceData.colors[0].title;
+            const firstPill = sectionEl.querySelector('.necklace-color-pill');
+            if (firstPill) {
+              necklaceColorPills.forEach((p) => p.classList.remove('selected'));
+              firstPill.classList.add('selected');
+            }
+          }
+
+          const vId = findNecklaceVariantId(selectedNecklaceColor, selectedNecklaceLength);
+          selectedNecklaceVariantId = vId ? parseInt(vId, 10) : null;
+        });
+      }
+
+      // Chain length info tooltip
+      if (lengthInfoButton) {
+        const toggleTooltip = () => {
+          lengthInfoButton.classList.toggle('is-active');
+        };
+
+        lengthInfoButton.addEventListener('click', (event) => {
+          event.stopPropagation();
+          toggleTooltip();
+        });
+
+        document.addEventListener('click', (event) => {
+          if (!lengthInfoButton.contains(event.target)) {
+            lengthInfoButton.classList.remove('is-active');
+          }
+        });
+      }
+
+      // Engraving toggle behaviour
+      if (engravingCheckbox && engravingInputWrapper) {
+        engravingCheckbox.addEventListener('change', () => {
+          clearError();
+          if (engravingCheckbox.checked) {
+            engravingInputWrapper.classList.remove('is-hidden');
+            if (engravingInput) {
+              engravingInput.focus();
+            }
+          } else {
+            engravingInputWrapper.classList.add('is-hidden');
+            if (engravingInput) {
+              engravingInput.value = '';
+            }
+          }
+        });
+      }
+
+      if (!addToCartBtn || !btnText) return;
+
+      addToCartBtn.addEventListener('click', async function() {
+        clearError();
+
+        const originalText = btnText.textContent;
+        btnText.textContent = 'Adding...';
+        addToCartBtn.disabled = true;
+
+        try {
+          // Validate pendant selection (should always be present)
+          if (!selectedPendantVariantId) {
+            throw new Error('No pendant selected');
+          }
+
+          // Validate necklace color + length selection
+          if (!selectedNecklaceVariantId || !selectedNecklaceColor || !selectedNecklaceLength) {
+            showError('Please select a necklace color and chain length.');
+            addToCartBtn.disabled = false;
+            btnText.innerHTML = originalHtml;
+            return;
+          }
+
+          // Validate engraving input if enabled
+          let engravingText = '';
+          if (engravingCheckbox && engravingCheckbox.checked) {
+            engravingText = engravingInput && engravingInput.value
+              ? engravingInput.value.trim()
+              : '';
+
+            if (!engravingText.length) {
+              showError('Please enter engraving text or disable engraving.');
+              if (engravingInput) {
+                engravingInput.focus();
+              }
+              addToCartBtn.disabled = false;
+              btnText.innerHTML = originalHtml;
+              return;
+            }
+          }
+
+          // Bundle instance id shared across all line items
+          const bundleId = `pendant_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+          const parentVariantId = selectedPendantVariantId;
+
+          const items = [];
+
+          // Parent pendant line item
+          items.push({
+            id: parentVariantId,
+            quantity: 1,
+            properties: {
+              _bundle_id: bundleId,
+              _bundle_type: 'pendant_set',
+              _role: 'parent'
+            }
+          });
+
+          // Necklace line item (child of pendant)
+          items.push({
+            id: selectedNecklaceVariantId,
+            quantity: 1,
+            properties: {
+              _bundle_id: bundleId,
+              _bundle_type: 'pendant_set',
+              _role: 'necklace',
+              _parent_variant_id: String(parentVariantId),
+              necklace_color: selectedNecklaceColor,
+              necklace_size: selectedNecklaceLength
+            }
+          });
+
+          // Optional engraving line item
+          if (engravingCheckbox && engravingCheckbox.checked && engravingVariantId) {
+            items.push({
+              id: engravingVariantId,
+              quantity: 1,
+              properties: {
+                _bundle_id: bundleId,
+                _bundle_type: 'pendant_set',
+                _role: 'engraving',
+                _parent_variant_id: String(parentVariantId),
+                engraving_text: engravingText
+              }
+            });
+          }
+
+          const addResponse = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ items })
+          });
+
+          if (!addResponse.ok) {
+            throw new Error('Failed to add bundle to cart');
+          }
+
+          btnText.textContent = 'Added!';
+
+          // Preserve existing cart drawer + count update behaviour
+          fetch('/cart.js')
+            .then(res => res.json())
+            .then(cart => {
+              document.querySelectorAll('.cart-count, .cart-count-bubble, [data-cart-count], .js-cart-count').forEach(el => {
+                el.textContent = cart.item_count;
+              });
+            });
+
+          document.dispatchEvent(new CustomEvent('cart:refresh'));
+          document.dispatchEvent(new CustomEvent('ajaxProduct:added'));
+          document.dispatchEvent(new CustomEvent('cart:updated'));
+          document.dispatchEvent(new CustomEvent('theme:cart:change'));
+
+          setTimeout(() => {
+            const cartTrigger = document.querySelector('[href="/cart"], .cart-icon-bubble, .header__icon--cart a, [data-cart-trigger], .js-cart-trigger, .cart-link, .cart-toggle');
+            if (cartTrigger) {
+              cartTrigger.click();
+            }
+          }, 100);
+
+          setTimeout(() => {
+            btnText.textContent = originalText;
+            addToCartBtn.disabled = false;
+          }, 1500);
+        } catch (error) {
+          console.error('Error adding bundle to cart:', error);
+          btnText.textContent = 'Error - Try Again';
+          setTimeout(() => {
+            btnText.textContent = originalText;
+            addToCartBtn.disabled = false;
+          }, 2000);
+        }
+      });
+    })();
+    </script>
+
+    {% schema %}
+    {
+      "name": "Pendant bundle selector",
+      "settings": [
+        {
+          "type": "product",
+          "id": "necklace_product",
+          "label": "Necklace product"
+        },
+        {
+          "type": "product",
+          "id": "engraving_product",
+          "label": "Engraving add-on product"
+        }
+      ],
+      "presets": [
+        {
+          "name": "Pendant bundle selector"
+        }
+      ]
+    }
+    {% endschema %}

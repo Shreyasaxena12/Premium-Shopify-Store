@@ -1,0 +1,490 @@
+{% schema %}
+{
+  "name": "Customer Reviews",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading",
+      "default": "REVIEWS"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Section subheading",
+      "default": "See our customer's reviews"
+    },
+    {
+      "type": "image_picker",
+      "id": "trustpilot_logo",
+      "label": "Trustpilot logo"
+    },
+    {
+      "type": "text",
+      "id": "trustpilot_rating",
+      "label": "Trustpilot rating",
+      "default": "4.6"
+    },
+    {
+      "type": "url",
+      "id": "trustpilot_link",
+      "label": "Trustpilot link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Rating",
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "review_text",
+          "label": "Review text",
+          "default": "This is a sample review text."
+        },
+        {
+          "type": "text",
+          "id": "user_name",
+          "label": "User name",
+          "default": "John Doe"
+        },
+        {
+          "type": "text",
+          "id": "place",
+          "label": "Place",
+          "default": "Hamburg, Germany"
+        },
+        {
+          "type": "color",
+          "id": "bg_review_color",
+          "label": "Background color",
+          "default": "#F3F6F9"
+        }
+        {
+          "type": "checkbox",
+          "id": "stress",
+          "label": "Stress",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "sleep",
+          "label": "Sleep",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "focus",
+          "label": "Focus",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "format_type",
+          "label": "Format type",
+          "options": [
+            {"value": "text", "label": "Text"},
+            {"value": "media", "label": "Media"},
+            {"value": "both", "label": "Both"}
+          ],
+          "default": "text"
+        },
+        {
+          "type": "select",
+          "id": "credibility_type",
+          "label": "Credibility type",
+          "options": [
+            {"value": "doctor", "label": "Doctor"},
+            {"value": "customer", "label": "Customer"}
+          ],
+          "default": "customer"
+        },
+        {
+          "type": "image_picker",
+          "id": "review_image",
+          "label": "Review image"
+        },
+        {
+          "type": "url",
+          "id": "review_video",
+          "label": "Review video URL"
+        },
+        {
+          "type": "select",
+          "id": "media_display_mode",
+          "label": "Media display mode",
+          "options": [
+            {"value": "square", "label": "Square"},
+            {"value": "original", "label": "Original"}
+          ],
+          "default": "square"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer Reviews",
+      "category": "Testimonials"
+    }
+  ]
+}
+{% endschema %}
+
+<section id="reviews-{{ section.id }}" class="reviews page-width">
+  <div class="reviews__header">
+    <h2>{{ section.settings.heading }}</h2>
+    <p>{{ section.settings.subheading }}</p>
+  </div>
+
+  {% if section.settings.trustpilot_logo != blank %}
+    <div class="review__card top-card trustpilot-block">
+      <a href="{{ section.settings.trustpilot_link }}" target="_blank">
+        <img src="{{ section.settings.trustpilot_logo | image_url }}" alt="Trustpilot" class="trustpilot-logo">
+      </a>
+
+      {% if section.settings.trustpilot_rating != blank %}
+        <div class="trustpilot-badge">
+          <div class="trustpilot-stars">
+            {% assign rating = section.settings.trustpilot_rating | plus: 0 %}
+            {% assign full_stars = rating | floor %}
+            {% assign half_star = 0 %}
+            {% if rating > full_stars %}
+              {% assign half_star = 1 %}
+            {% endif %}
+            {% assign empty_stars = 5 | minus: full_stars | minus: half_star %}
+
+            {%- for i in (1..full_stars) -%}
+              <div class="tp-star filled">★</div>
+            {%- endfor -%}
+
+            {% if half_star == 1 %}
+              <div class="tp-star half">★</div>
+            {% endif %}
+
+            {%- for i in (1..empty_stars) -%}
+              <div class="tp-star empty">★</div>
+            {%- endfor -%}
+          </div>
+          <span class="trustpilot-score">{{ section.settings.trustpilot_rating }}</span>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="reviews__filters" aria-label="Review filters">
+    <div class="filter-group" data-filter-group="outcome">
+      <div class="filter-label">Outcome</div>
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter-type="outcome" data-filter-value="all">All</button>
+        <button class="filter-btn" data-filter-type="outcome" data-filter-value="stress">Stress <span class="count">0</span></button>
+        <button class="filter-btn" data-filter-type="outcome" data-filter-value="sleep">Sleep <span class="count">0</span></button>
+        <button class="filter-btn" data-filter-type="outcome" data-filter-value="focus">Focus <span class="count">0</span></button>
+      </div>
+    </div>
+
+    <div class="filter-group" data-filter-group="format">
+      <div class="filter-label">Format</div>
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter-type="format" data-filter-value="all">All</button>
+        <button class="filter-btn" data-filter-type="format" data-filter-value="text">Text <span class="count">0</span></button>
+        <button class="filter-btn" data-filter-type="format" data-filter-value="media">Media <span class="count">0</span></button>
+        <button class="filter-btn" data-filter-type="format" data-filter-value="both">Both <span class="count">0</span></button>
+      </div>
+    </div>
+
+    <div class="filter-group" data-filter-group="credibility">
+      <div class="filter-label">Credibility</div>
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter-type="credibility" data-filter-value="all">All</button>
+        <button class="filter-btn" data-filter-type="credibility" data-filter-value="doctor">Doctor <span class="count">0</span></button>
+        <button class="filter-btn" data-filter-type="credibility" data-filter-value="customer">Customer <span class="count">0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="reviews__grid">
+    {% for block in section.blocks %}
+      {% assign outcomes = '' %}
+      {% if block.settings.stress %}{% assign outcomes = outcomes | append: 'stress,' %}{% endif %}
+      {% if block.settings.sleep %}{% assign outcomes = outcomes | append: 'sleep,' %}{% endif %}
+      {% if block.settings.focus %}{% assign outcomes = outcomes | append: 'focus,' %}{% endif %}
+      {% if outcomes != '' %}{% assign outcomes = outcomes | slice: 0, -1 %}{% endif %}
+
+      <article class="review__card" data-format="{{ block.settings.format_type }}" data-credibility="{{ block.settings.credibility_type }}" {% if outcomes != '' %}data-outcome="{{ outcomes }}"{% endif %} style="background-color: {{ block.settings.bg_review_color }};">
+        <div class="review__rating">
+          {%- for i in (1..block.settings.rating) -%}
+            <img src="{{ 'star_icon.svg' | asset_url }}" alt="Star" class="star">
+          {%- endfor -%}
+        </div>
+
+        {% if block.settings.format_type == 'text' or block.settings.format_type == 'both' %}
+          <p class="review__text">{{ block.settings.review_text }}</p>
+        {% endif %}
+
+        {% if block.settings.format_type == 'media' or block.settings.format_type == 'both' %}
+          <div class="review__media {% if block.settings.media_display_mode == 'square' %}media-square{% else %}media-original{% endif %}">
+            {% if block.settings.review_image != blank %}
+              <img src="{{ block.settings.review_image | image_url }}" alt="{{ block.settings.user_name }}" class="media-item">
+            {% elsif block.settings.review_video != blank %}
+              <div class="media-item video-wrap">
+                <video controls src="{{ block.settings.review_video }}"></video>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="review__meta">
+          <h3 class="review__user-name">{{ block.settings.user_name }}</h3>
+          <p class="review__place">{{ block.settings.place }}</p>
+          {% if block.settings.credibility_type == 'doctor' %}
+            <span class="credibility-badge">Doctor</span>
+          {% endif %}
+          <div class="outcome-badges">
+            {% if block.settings.stress %}<span class="outcome">Stress</span>{% endif %}
+            {% if block.settings.sleep %}<span class="outcome">Sleep</span>{% endif %}
+            {% if block.settings.focus %}<span class="outcome">Focus</span>{% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="reviews__cta">
+    <h3>Ready to experience the difference?</h3>
+    <a href="/collections/all" class="btn-primary">Shop Now</a>
+  </div>
+</section>
+
+<style>
+  .reviews {
+    text-align: center;
+    margin: 50px auto;
+  }
+  .reviews__header h2 {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+  .reviews__header p {
+    font-size: 16px;
+    margin-bottom: 48px;
+  }
+  .top-card {
+    display: inline-block;
+    padding: 15px 25px;
+    background: #f3f6f9;
+    margin-bottom: 40px;
+    text-align: center;
+    min-width: 300px;
+  }
+  .trustpilot-logo {
+    max-width: 200px;
+    margin-bottom: 5px;
+  }
+  .trustpilot-rating {
+    font-size: 18px;
+    font-weight: 600;
+    color: #22201d;
+  }
+  .reviews__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .review__card {
+    padding: 20px;
+    text-align: left;
+  }
+  .review__rating {
+    margin-bottom: 10px;
+  }
+  .review__text {
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+  .review__user-name {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #34241a;
+  }
+  .review__place {
+    font-size: 12px;
+    color: #22201d;
+  }
+  .star {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+  }
+
+  .review__card.top-card {
+    text-align: center;
+    background: #f3f6f9;
+    padding: 20px;
+    display: inline-block;
+  }
+
+  .trustpilot-logo {
+    max-width: 160px;
+    margin: 0 auto 15px auto;
+    display: block;
+  }
+
+  .trustpilot-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .trustpilot-stars {
+    display: flex;
+  }
+
+  .tp-star {
+    font-size: 20px;
+    width: 22px;
+    height: 22px;
+    margin-right: 2px;
+    text-align: center;
+    line-height: 19px;
+    font-weight: bold;
+    color: white;
+  }
+
+  .tp-star.filled {
+    background: #00b67a;
+  }
+
+  .tp-star.half {
+    background: linear-gradient(to right, #00b67a 50%, #dcdcdc 50%);
+  }
+
+  .trustpilot-score {
+    font-size: 18px;
+    font-weight: 700;
+    color: #22201d;
+  }
+
+  .tp-star.empty {
+    background: #dcdcdc;
+  }
+
+  .bottom-card {
+    margin-top: 50px;
+  }
+  @media (max-width: 768px) {
+    .reviews__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var section = document.getElementById('reviews-{{ section.id }}');
+  if(!section) return;
+
+  var cards = Array.prototype.slice.call(section.querySelectorAll('.review__card'));
+  var buttons = Array.prototype.slice.call(section.querySelectorAll('.filter-btn'));
+
+  function parseParam(val){ if(!val) return 'all'; return val; }
+
+  var state = { outcome: 'all', format: 'all', credibility: 'all' };
+
+  function readUrl(){
+    var params = new URLSearchParams(window.location.search);
+    var o = params.get('outcome');
+    var f = params.get('format');
+    var c = params.get('credibility');
+    state.outcome = o? o : 'all';
+    state.format = f? f : 'all';
+    state.credibility = c? c : 'all';
+  }
+
+  function updateUrl(){
+    var params = new URLSearchParams(window.location.search);
+    if(state.outcome && state.outcome !== 'all') params.set('outcome', state.outcome); else params.delete('outcome');
+    if(state.format && state.format !== 'all') params.set('format', state.format); else params.delete('format');
+    if(state.credibility && state.credibility !== 'all') params.set('credibility', state.credibility); else params.delete('credibility');
+    var qs = params.toString();
+    var url = window.location.pathname + (qs? '?' + qs : '');
+    history.replaceState(null, '', url);
+  }
+
+  function matchesFilter(card, filters){
+    if(filters.outcome && filters.outcome !== 'all'){
+      var out = card.dataset.outcome || '';
+      if(!out.split(',').includes(filters.outcome)) return false;
+    }
+    if(filters.format && filters.format !== 'all'){
+      if(card.dataset.format !== filters.format) return false;
+    }
+    if(filters.credibility && filters.credibility !== 'all'){
+      if(card.dataset.credibility !== filters.credibility) return false;
+    }
+    return true;
+  }
+
+  function computeCounts(){
+    buttons.forEach(function(btn){
+      var type = btn.dataset.filterType;
+      var value = btn.dataset.filterValue;
+      var countSpan = btn.querySelector('.count');
+      if(!countSpan) return;
+      var temp = { outcome: state.outcome, format: state.format, credibility: state.credibility };
+      temp[type] = value === 'all' ? 'all' : value;
+      var cnt = cards.reduce(function(acc, card){ return acc + (matchesFilter(card, temp) ? 1 : 0); }, 0);
+      countSpan.textContent = cnt;
+    });
+  }
+
+  function applyFilters(){
+    cards.forEach(function(card){
+      var show = matchesFilter(card, state);
+      if(show){ card.classList.remove('is-hidden'); }
+      else { card.classList.add('is-hidden'); }
+    });
+    computeCounts();
+    updateUrl();
+  }
+
+  function setActiveButtonsFromState(){
+    buttons.forEach(function(btn){
+      var type = btn.dataset.filterType;
+      var value = btn.dataset.filterValue;
+      if(state[type] === value || (state[type] === 'all' && value === 'all')){
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+  }
+
+  readUrl();
+  setActiveButtonsFromState();
+  computeCounts();
+  applyFilters();
+
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      var type = this.dataset.filterType;
+      var value = this.dataset.filterValue;
+      if(value === 'all') state[type] = 'all'; else state[type] = value;
+      setActiveButtonsFromState();
+      applyFilters();
+    });
+  });
+});
+</script>

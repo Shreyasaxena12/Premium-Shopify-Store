@@ -1,0 +1,181 @@
+<div class="science-rich-section container">
+  <div class="row header-row">
+    <div class="col-md-2 icon-container">
+      {% if section.settings.icon %}
+        <img src="{{ section.settings.icon |  img_url:'master'  }}" alt="Section Icon" class="img-fluid">
+      {% endif %}
+    </div>
+    <div class="col-md-10">
+      <h2 class="section-title">{{ section.settings.title }}</h2>
+      <p class="section-text">{{ section.settings.text }}</p>
+    </div>
+  </div>
+  <div class="row">
+    {% for block in section.blocks %}
+      <div class="row d-flex mb-5 science-text-container">
+        {% if block.settings.left_text != blank %}
+          <div class="col-sm-12 col-md-4 fw-bold left-text-wrapper">
+            <p>{{ block.settings.left_text }}</p>
+          </div>
+          <div class="col-sm-12 col-md-8 right-text-wrapper">
+            {{ block.settings.right_text }}
+          </div>
+        {% endif %}
+        {% if block.settings.left_text == blank %}
+          <div class="col-sm-12 col-md-12 right-text-wrapper">
+            {{ block.settings.right_text }}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .science-rich-section {
+    margin-bottom:120px;
+  }
+  .science-rich-section .header-row {
+    padding-bottom: 80px;
+  }
+  .science-rich-section .icon-container {
+    text-align: center;
+  }
+  .science-rich-section .section-title {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 37.57px;
+    letter-spacing: 2px;
+    color: #34241a;
+    text-transform: uppercase;
+  }
+
+  .science-rich-section .section-text {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 25.83px;
+    letter-spacing: 2px;
+    color: #34241A;
+  }
+
+  .science-rich-section img {
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 16px;
+  }
+
+  .science-rich-section .left-text-wrapper {
+    background-color: #f3f3f3;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 28.18px;
+    letter-spacing: 2px;
+    text-align: left;
+    color: #34241a;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+    text-transform: uppercase;
+    padding: 26px;
+  }
+
+  .science-rich-section .left-text-wrapper p {
+    max-width: 280px;
+    margin: 0;
+  }
+
+  .science-rich-section .right-text-wrapper {
+    padding-left: 45px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 21.13px;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 40px;
+    color: #34241a;
+  }
+
+  @media screen and (max-width: 750px) {
+    .science-rich-section {
+       margin-bottom:30px !important;
+    }
+    .science-rich-section .header-row {
+      padding-bottom: 32px;
+    }
+    .science-rich-section .icon-container {
+      text-align: left;
+    }
+    .science-rich-section .icon-container img {
+      width: 64px;
+    }
+   .science-rich-section .section-title {
+     font-size:24px;
+     font-weight:600;
+     line-height: 28px;
+     margin-bottom: 16px;
+   }
+    .science-rich-section .section-text {
+      font-size:18px;
+      line-height: 20px;
+    }
+    .science-rich-section .left-text-wrapper{
+      align-items:flex-start;
+    }
+    .science-rich-section .right-text-wrapper{
+      padding: 24px 0 0;
+    }
+</style>
+
+{% schema %}
+{
+  "name": "Science Rich block",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "Section Icon"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Vibration Therapy"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Section Text",
+      "default": "Lorem ipsum dolor sit amet consectetur. Est vitae pellentesque velit sit vestibulum velit. Sagittis at arcu nunc dui accumsan dis aliquam pharetra."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "block",
+      "name": "Content Block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "left_text",
+          "label": "Left Column Text",
+          "default": "Muscle Strength"
+        },
+        {
+          "type": "html",
+          "id": "right_text",
+          "label": "Right Column Content",
+          "default": "<p>Lorem ipsum dolor sit amet consectetur. Est vitae pellentesque velit sit vestibulum velit.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Science Rich block"
+    }
+  ]
+}
+{% endschema %}

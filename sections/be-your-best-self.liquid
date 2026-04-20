@@ -1,0 +1,194 @@
+<section class="be-your-best-self-section">
+  <div
+    class="background"
+    style="background-image: url({{ section.settings.background_image | img_url: '2048x2048' }});"
+  >
+    <div class="page-width">
+      <div class="text-content">
+        <h2 class="title">{{ section.settings.main_title }}</h2>
+        <div class="subtitle">{{ section.settings.sub_title }}</div>
+      </div>
+      <div class="button-wrapper">
+        <a class="d-none d-lg-block cta-button" href="{{ section.settings.button_link }}">
+          {{- section.settings.button_text -}}
+        </a>
+        <a class="d-block d-lg-none cta-button" href="{{ section.settings.button_link }}">
+          {{- section.settings.button_text_mobile -}}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .be-your-best-self-section {
+    position: relative;
+    text-align: center;
+    color: #ffffff;
+    height: 850px;
+  }
+
+  .be-your-best-self-section .background {
+    background-size: cover;
+    background-position: center;
+    padding: 100px 20px;
+    height: 100%;
+  }
+
+  .be-your-best-self-section .container {
+    max-width: 1200px;
+  }
+
+  .be-your-best-self-section .text-content {
+    margin-bottom: 50px;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+  }
+
+  .be-your-best-self-section .title {
+    text-transform: uppercase;
+    margin: 0;
+    font-size: 64px;
+    font-weight: 600;
+    line-height: 72px;
+    letter-spacing: 2px;
+    text-align: left;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+    flex: 1;
+  }
+
+  .be-your-best-self-section .subtitle {
+    display: flex;
+    flex-direction: column;
+    font-size: 24px;
+    font-style: italic;
+    margin: 10px 0 20px;
+    flex: 1;
+    font-family: Playfair Display;
+    font-size: 72px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 100px;
+    letter-spacing: 2px;
+    text-align: left;
+    color: #fff;
+  }
+
+  .be-your-best-self-section .subtitle span:nth-child(1) {
+    text-align: center;
+  }
+  .be-your-best-self-section .subtitle span:nth-child(2) {
+    text-align: right;
+  }
+  .be-your-best-self-section .subtitle span:nth-child(3) {
+    text-align: right;
+  }
+  .be-your-best-self-section .button-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .be-your-best-self-section .cta-button {
+    background-color: transparent;
+    color: #fff;
+    text-transform: uppercase;
+    padding: 12px 10px;
+    font-weight: bold;
+    border: 1px solid #fff;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    max-width: 639px;
+    width: 100%;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 28.18px;
+    letter-spacing: 2px;
+  }
+
+  .be-your-best-self-section .cta-button:hover {
+    background-color: #fff;
+    color: #34241a;
+  }
+  @media screen and (max-width: 992px) {
+    .be-your-best-self-section .text-content {
+      flex-direction: column;
+    }
+    .be-your-best-self-section .title {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 28.18px;
+      letter-spacing: 2px;
+      text-align: left;
+    }
+    .be-your-best-self-section .subtitle {
+      font-size: 32px;
+      font-style: italic;
+      font-weight: 400;
+      line-height: 32px;
+      letter-spacing: 2px;
+    }
+    .be-your-best-self-section .subtitle span:nth-child(1) {
+      text-align: right;
+      margin-right: 50px;
+    }
+    .be-your-best-self-section {
+      height: 540px;
+    }
+    .be-your-best-self-section .cta-button {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 23.48px;
+      letter-spacing: 1px;
+    }
+  }
+</style>
+{% schema %}
+{
+  "name": "Be Your Best Self",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background Image"
+    },
+    {
+      "type": "text",
+      "id": "main_title",
+      "label": "Main Title",
+      "default": "BE YOUR BEST SELF"
+    },
+    {
+      "type": "html",
+      "id": "sub_title",
+      "label": "Sub Title",
+      "default": "<span>balanced,</span><span>focused,</span><span>and in harmony.</span>"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Order Now and Transform Your Life"
+    },
+    {
+      "type": "text",
+      "id": "button_text_mobile",
+      "label": "Button Text Mobile",
+      "default": "Order Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link",
+      "default": "/"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Be Your Best Self"
+    }
+  ]
+}
+{% endschema %}

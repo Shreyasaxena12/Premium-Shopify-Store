@@ -1,0 +1,331 @@
+<div class="ak__new__slideshow">
+
+    {%- comment -%} Get Chain Color variant media IDs to exclude from gallery {%- endcomment -%}
+    {%- assign variant_media_ids = '' -%}
+    {%- for option in product.options_with_values -%}
+      {%- assign option_name_check = option.name | downcase -%}
+      {%- if option_name_check == 'chain color' or option_name_check == 'chain colour' -%}
+        {%- assign chain_color_option_index = option.position | minus: 1 -%}
+        {%- for variant in product.variants -%}
+          {%- if variant.options[chain_color_option_index] -%}
+            {%- if variant.featured_media != null -%}
+              {%- assign media_id_str = variant.featured_media.id | append: '|' -%}
+              {%- assign variant_media_ids = variant_media_ids | append: media_id_str -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+    
+    <div class="slider-galeria">
+      {%- for media in product.media -%}
+        {%- if media.media_type == 'image' -%}
+          {%- assign is_variant_image = false -%}
+          {%- if variant_media_ids != blank -%}
+            {%- assign media_id_check = media.id | append: '|' -%}
+            {%- if variant_media_ids contains media_id_check -%}
+              {%- assign is_variant_image = true -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- unless is_variant_image -%}
+            <div>
+              <span>
+                <img src="{{ media.preview_image | image_url: width: 2000 }}" alt="{{ media.alt | escape }}"/>
+              </span>
+            </div>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- assign gallery_image_count = 0 -%}
+    {%- for media in product.media -%}
+      {%- if media.media_type == 'image' -%}
+        {%- assign is_variant_image = false -%}
+        {%- if variant_media_ids != blank -%}
+          {%- assign media_id_check = media.id | append: '|' -%}
+          {%- if variant_media_ids contains media_id_check -%}
+            {%- assign is_variant_image = true -%}
+          {%- endif -%}
+        {%- endif -%}
+        {%- unless is_variant_image -%}
+          {%- assign gallery_image_count = gallery_image_count | plus: 1 -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+    
+    {%if gallery_image_count > 1%}
+    <div class="slider-galeria-thumbs">
+      {%- for media in product.media -%}
+        {%- if media.media_type == 'image' -%}
+          {%- assign is_variant_image = false -%}
+          {%- if variant_media_ids != blank -%}
+            {%- assign media_id_check = media.id | append: '|' -%}
+            {%- if variant_media_ids contains media_id_check -%}
+              {%- assign is_variant_image = true -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- unless is_variant_image -%}
+            <div>
+              <span>
+                <img src="{{ media.preview_image | image_url: width: 120 }}" alt="{{ media.alt | escape }}"/>
+              </span>
+            </div>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%endif %}
+  
+  </div>
+  <style>
+    .ak__new__slideshow{
+    display:grid;
+    grid-template-columns:100%;
+    gap:20px;
+  }
+  
+  .slider-galeria div, .slider-galeria-thumbs div {
+    outline: 0;
+  }
+  .slider-galeria button.slick-prev.slick-arrow {
+    background: #fff;
+    left: 0;
+    border: 1px solid #797979;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    z-index: 5;
+    
+}
+.slider-galeria button.slick-prev.slick-arrow:before {
+    content: '';
+    border-width: 2px 2px 0 0;
+    padding: 3px;
+    border-color: #000;
+    border-style: solid;
+    font-size: 0;
+    opacity: 1;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%) rotate(-135deg);
+    margin-left: 1px;
+}
+.slider-galeria button.slick-next.slick-arrow {
+    background: #fff;
+    right: 0;
+    border: 1px solid #797979;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    z-index: 5;
+   
+}
+.slider-galeria button.slick-next.slick-arrow:before {
+    content: '';
+    border-width: 2px 2px 0 0;
+    padding: 3px;
+    border-color: #000;
+    border-style: solid;
+    font-size: 0;
+    opacity: 1;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%) rotate(45deg);
+    margin-left: -2px;
+}
+  .slider-galeria span {
+    display: block;
+    height: 500px;
+    object-fit: cover;
+  }
+  .slider-galeria span img{
+    max-width:100%;
+    height:100%;
+    object-fit: contain;
+    width: 100%;
+  }
+  .slider-galeria-thumbs span {
+    display: block;
+    height: 80px;
+    border: 2px solid rgba(0,0,0,0.5);
+    border-radius: 10px;
+    margin: 0 10px;
+    cursor: pointer;
+  }
+  .slider-galeria-thumbs span img{
+    max-width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .slider-galeria-thumbs .slick-current span {
+    border:2px solid #000;
+  }
+  .slider-galeria-thumbs .slick-prev {
+      position: absolute;
+      left: 40px;
+      text-indent: -9999px;
+      background: transparent;
+      border: 0;
+      z-index: 1000;
+      outline: 0;
+      cursor:pointer;
+  }
+  
+  .slider-galeria-thumbs .slick-prev:before {
+      content: "";
+      border-width: 0 5px 5px 0;
+      border-style: solid;
+      border-color: #302A42;
+      padding: 10px;
+      position: absolute;
+      top: 90%;
+      left: 45%;
+      transform: translate(-50%, -50%) rotate(-135deg);
+  }
+  
+  .slider-galeria-thumbs .slick-next {
+      position: absolute;
+      top: 90%;
+      transform: translateY(-100%);
+      right: 40px;
+      text-indent: -9999px;
+      background: transparent;
+      border: 0;
+      z-index: 1000;
+      outline: 0;
+    cursor:pointer;
+  }
+  
+  .slider-galeria-thumbs .slick-next:before {
+      content: "";
+      border-width: 0 5px 5px 0;
+      border-style: solid;
+      border-color: #302A42;
+      padding: 10px;
+      position: absolute;
+      top: 50%;
+      left: 45%;
+      transform: translate(-50%, -50%) rotate(45deg);
+  }
+  @media only screen and (max-width:1150px) and (min-width:780px){
+    .slider-galeria-thumbs span{
+      height:auto;
+      max-height: 100px;
+    }
+    .slider-galeria span{
+      height:auto;
+      max-height: 500px;
+    }
+  }
+    @media only screen and (max-width:780px){
+    .ak__new__slideshow{
+      display:grid;
+      grid-template-columns:100%;
+      gap:0;
+    }
+    .slider-galeria-thumbs {
+      order: 2;
+      max-width: 80%;
+      margin: 0 auto;
+    }  
+    .slider-galeria-thumbs span{
+      height:auto;
+      margin: 12px 0;
+    }
+    .slider-galeria span{
+      height:auto;
+      max-height: auto;
+    }
+    .slider-galeria-thumbs .slick-current span{
+      border: 1px solid transparent;
+    }
+    .slider-galeria-thumbs .slick-current span img{
+      border:1px solid #000 !important;
+    }
+    .slider-galeria-thumbs span img {
+      margin: 0 auto;
+      border: 1px solid #e0e0e0;
+    }  
+    .slider-galeria-thumbs .slick-prev {
+      position: absolute;
+      left: -25px;
+      top: 50%;
+      transform: translateX(-50%);
+    }  
+    .slider-galeria-thumbs .slick-prev:before {
+      border-width: 0 3px 3px 0;
+      padding: 5px;
+      top: 50%;
+      left: 0;
+      transform: translate(-50%, -50%) rotate(-225deg);
+    } 
+    .slider-galeria-thumbs .slick-next {
+      position: absolute;
+      right: -25px;
+      top: 50%;
+      transform: translateX(-50%);
+    } 
+      
+    .slider-galeria-thumbs .slick-next:before {
+      border-width: 0 3px 3px 0;
+      padding: 5px;
+      top: 50%;
+      right: 0;
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }  
+  }
+  @media only screen and (max-width:450px){
+    .slider-galeria-thumbs {
+      max-width: 80%;
+          margin-top: -20px !important;
+  
+    }
+    .slider-galeria-thumbs span {
+      height: 70px !important;
+    }
+    .slider-galeria-thumbs .slick-prev {
+      left: -2px !important;
+    } 
+    .slider-galeria-thumbs .slick-next {
+      right: -20px !important;
+    } 
+  }
+  </style>
+  
+  
+  <script>
+    $('.slider-galeria').slick({
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    arrows: true,
+    infinite: true,
+    asNavFor: '.slider-galeria-thumbs',
+  });
+  $('.slider-galeria-thumbs').slick({
+    slidesToShow:5,
+    slidesToScroll: 1,
+    arrows: false,
+    asNavFor: '.slider-galeria',
+    focusOnSelect: true,
+    infinite: true,
+    responsive: [
+      {
+        breakpoint: 780,
+        settings: {
+          slidesToShow: 3
+        }
+      }
+    ]
+  });
+  
+  </script>
+  
+  
+  
+  

@@ -1,0 +1,112 @@
+<div class="new__badges">
+  <div class="new__badges_container">
+    {% for block in section.blocks %}
+      <div class="new__badges_col">
+        <img src="{{ block.settings.image | img_url: 'master' }}">
+        <span>{{ block.settings.title }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  /* Icon Strip starts */
+  .new__badges {
+    margin: 0 auto;
+    background-color: #34241a;
+    padding: 25px 0;
+  }
+  .new__badges_container {
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .new__badges_col {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0 25px;
+    position: relative;
+    min-height: 50px;
+  }
+  .new__badges_col:after {
+    position: absolute;
+    content: '';
+    width: 1px;
+    height: 50px;
+    background-color: #d9dadb;
+    right: 0;
+    top: 10px;
+    transform: translateY(-10px);
+  }
+  .new__badges_container .new__badges_col:last-child::after {
+    display: none;
+  }
+  .new__badges_col span {
+    font-weight: 300;
+    font-size: 24px;
+    color: #fff;
+  }
+  .new__badges_col img {
+    max-width: 30px;
+  }
+  /* Icon Strip ends */
+
+  @media only screen and (max-width: 991px) {
+    .new__badges_col span {
+      font-weight: 400;
+      font-size: 14px;
+      color: #fff;
+    }
+    .new__badges_col:after {
+      display: none;
+    }
+    .new__badges_col {
+      padding: 0 55px;
+    }
+    .new__badges_col {
+      gap: 10px;
+    }
+  }
+  @media only screen and (max-width: 552px) {
+    .new__badges_col {
+      padding: 0 5%;
+    }
+    .new__badges_col:after {
+      display: none;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "New Icons Bar",
+  "settings": [],
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "name": "Icon",
+      "type": "Icon",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "New Icons Bar",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

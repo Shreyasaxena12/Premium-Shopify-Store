@@ -1,0 +1,114 @@
+<section class="who-is-it-for page-width">
+  <!-- Heading -->
+  <h2 class="section-title">{{ section.settings.section_title }}</h2>
+  <p class="section-subtitle">{{ section.settings.section_subtitle }}</p>
+
+  <!-- Image Grid -->
+  <div class="image-grid">
+    {% for block in section.blocks %}
+      <div class="image-item">
+        <img src="{{ block.settings.image | img_url:'master' }}" alt="Image {{ forloop.index }}">
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Who Is It For?",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Who Is The One For?"
+    },
+    {
+      "type": "textarea",
+      "id": "section_subtitle",
+      "label": "Section Subtitle",
+      "default": "Whether you’re seeking better sleep, stress relief, or improved productivity, The One supports your well-being by aligning your body’s natural rhythms.\n\nThe One device is for everyone because we are all One."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Who Is It For?"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .who-is-it-for {
+    text-align: center;
+    padding: 50px 20px;
+  }
+
+  .who-is-it-for .section-title {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 37.57px;
+    letter-spacing: 2px;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .who-is-it-for .section-subtitle {
+    width: 50%;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 25.83px;
+    letter-spacing: 1px;
+    text-align: left;
+    margin-bottom: 80px;
+    text-transform: uppercase;
+  }
+
+  .who-is-it-for .image-grid {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .who-is-it-for .image-item img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+  @media (max-width: 992px) {
+    .who-is-it-for {
+      text-align: center;
+      padding: 50px 20px 0;
+    }
+    .who-is-it-for .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 23.48px;
+      letter-spacing: 2px;
+      text-align: left;
+      text-underline-position: from-font;
+      text-decoration-skip-ink: none;
+    }
+    .who-is-it-for .section-subtitle {
+      width: 100%;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 16.44px;
+      letter-spacing: 1px;
+      text-align: left;
+      margin: 16px 0;
+    }
+  }
+</style>

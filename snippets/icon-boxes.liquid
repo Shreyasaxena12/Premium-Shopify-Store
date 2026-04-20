@@ -1,0 +1,58 @@
+{%- comment -%}
+Simple product icon boxes snippet — Sleep, Focus, Calm, Recovery
+Place this snippet where you'd like inside the product form, e.g.:
+  {% render 'icon-boxes' %}
+
+Uses a placeholder icon URL (same for all boxes) by default.
+{%- endcomment -%}
+
+<div class="product-icon-boxes" aria-label="Product benefits">
+  <ul class="icon-boxes" role="list">
+    <li class="icon-box">
+      <img src="https://cdn.shopify.com/s/files/1/0636/3679/9745/files/sleeping.png?v=1772119812" alt="Sleep" class="icon-box__img" />
+      <div class="icon-box__text">
+        <h3 class="icon-box__title">Sleep</h3>
+        <p class="icon-box__desc">Support restful sleep</p>
+      </div>
+    </li>
+
+    <li class="icon-box">
+      <img src="https://cdn.shopify.com/s/files/1/0636/3679/9745/files/sleeping.png?v=1772119812" alt="Focus" class="icon-box__img" />
+      <div class="icon-box__text">
+        <h3 class="icon-box__title">Focus</h3>
+        <p class="icon-box__desc">Helps sustain concentration</p>
+      </div>
+    </li>
+
+    <li class="icon-box">
+      <img src="https://cdn.shopify.com/s/files/1/0636/3679/9745/files/sleeping.png?v=1772119812" alt="Calm" class="icon-box__img" />
+      <div class="icon-box__text">
+        <h3 class="icon-box__title">Calm</h3>
+        <p class="icon-box__desc">Promotes relaxation</p>
+      </div>
+    </li>
+
+    <li class="icon-box">
+      <img src="https://cdn.shopify.com/s/files/1/0636/3679/9745/files/sleeping.png?v=1772119812" alt="Recovery" class="icon-box__img" />
+      <div class="icon-box__text">
+        <h3 class="icon-box__title">Recovery</h3>
+        <p class="icon-box__desc">Supports post-activity recovery</p>
+      </div>
+    </li>
+  </ul>
+
+  <style>
+    .product-icon-boxes{margin-top:1rem}
+    .icon-boxes{display:flex;gap:1rem;list-style:none;padding:0;margin:0;justify-content:space-between}
+    .icon-box{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0.5rem;border-radius:8px;background:transparent}
+    .icon-box__img{width:48px;height:48px;object-fit:contain;margin-bottom:0.5rem}
+    .icon-box__title{font-size:14px;margin:0;font-weight:600;color:#111}
+    .icon-box__desc{font-size:12px;color:#666;margin:0;margin-top:4px;line-height:1.2}
+
+    /* responsive: allow wrapping on small screens */
+    @media screen and (max-width: 520px){
+      .icon-boxes{flex-wrap:wrap}
+      .icon-box{flex:0 0 50%;padding:0.75rem}
+    }
+  </style>
+</div>

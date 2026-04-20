@@ -1,0 +1,1054 @@
+{{ 'component-cart.css' | asset_url | stylesheet_tag }}
+{{ 'component-cart-items.css' | asset_url | stylesheet_tag }}
+{{ 'component-totals.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-discounts.css' | asset_url | stylesheet_tag }}
+{{ 'component-loading-overlay.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- unless settings.cart_type == 'drawer' -%}
+  <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
+{%- endunless -%}
+
+{% render 'breadcrumbs' %}
+
+<cart-items class="page-width new__cart__items {% if cart == empty %} is-empty{% else %} section-{{ section.id }}-padding{% endif %}">
+  <div class="cart__warnings">
+    <h1 class="cart__empty-text">{{ 'sections.cart.empty' | t }}</h1>
+    <a href="/collections/one" class="button">
+      {{ 'general.continue_shopping' | t }}
+    </a>
+
+    {%- if shop.customer_accounts_enabled and customer == nil -%}
+      <h2 class="cart__login-title">{{ 'sections.cart.login.title' | t }}</h2>
+      <p class="cart__login-paragraph">
+        {{ 'sections.cart.login.paragraph_html' | t: link: routes.account_login_url }}
+      </p>
+    {%- endif -%}
+  </div>
+
+  <form action="{{ routes.cart_url }}" class="cart__contents critical-hidden" method="post" id="cart">
+    <div class="cart__items" id="main-cart-items" data-id="{{ section.id }}">
+      <div class="js-contents">
+        {%- if cart != empty -%}
+          {%- assign MAIN_HANDLES = 'TO_Rose,TO_Gold,TO_Black,TO_Plat' | split: ',' -%}
+          {%- assign ENGRAVING_PRODUCT_ID = 9024312934657 -%}
+
+          {%- comment -%} Build ordered unique group keys (bundle_id or standalone-{key}) {%- endcomment -%}
+          {%- assign seen_gk = '' -%}
+          {%- assign group_keys_str = '' -%}
+          {%- for item in cart.items -%}
+            {%- assign bid = item.properties._bundle_id -%}
+            {%- if bid != blank -%}
+              {%- assign gk = bid -%}
+            {%- else -%}
+              {%- assign gk = 'standalone-' | append: item.key -%}
+            {%- endif -%}
+            {%- assign check = gk | prepend: '^^^' | append: '^^^' -%}
+            {%- unless seen_gk contains check -%}
+              {%- assign seen_gk = seen_gk | append: check -%}
+              {%- if group_keys_str != '' -%}
+                {%- assign group_keys_str = group_keys_str | append: ':::' -%}
+              {%- endif -%}
+              {%- assign group_keys_str = group_keys_str | append: gk -%}
+            {%- endunless -%}
+          {%- endfor -%}
+          {%- assign group_keys = group_keys_str | split: ':::' -%}
+
+          {%- comment -%} Hidden quantity inputs in cart order for form submit {%- endcomment -%}
+          <div class="visually-hidden" aria-hidden="true">
+            {%- for item in cart.items -%}
+              <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" data-index="{{ item.index | plus: 1 }}" id="Updates-{{ item.index | plus: 1 }}" data-line-key="{{ item.key }}">
+            {%- endfor -%}
+          </div>
+          <div class="cart-bundle-cards">
+            {%- for group_key in group_keys -%}
+              {%- assign is_standalone = false -%}
+              {%- if group_key contains 'standalone-' -%}
+                {%- assign is_standalone = true -%}
+              {%- endif -%}
+
+              {%- comment -%} Collect items in this group {%- endcomment -%}
+              {%- assign bundle_id_val = '' -%}
+              {%- assign main_item = nil -%}
+              {%- assign chain_item = nil -%}
+
+              {%- for item in cart.items -%}
+                {%- assign bid = item.properties._bundle_id -%}
+                {%- if bid != blank -%}
+                  {%- assign item_gk = bid -%}
+                {%- else -%}
+                  {%- assign item_gk = 'standalone-' | append: item.key -%}
+                {%- endif -%}
+
+                {%- if item_gk == group_key -%}
+                  {%- assign product_handle_meta = item.product.metafields.custom.product_handle | default: '' | strip -%}
+                  {%- assign is_main = false -%}
+                  {%- for h in MAIN_HANDLES -%}
+                    {%- if product_handle_meta == h -%}
+                      {%- assign is_main = true -%}
+                      {%- break -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- if is_main -%}
+                    {%- assign main_item = item -%}
+                    {%- assign bundle_id_val = bid -%}
+                  {%- elsif product_handle_meta == 'chain-custom' -%}
+                    {%- assign chain_item = item -%}
+                    {%- if bundle_id_val == '' -%}
+                      {%- assign bundle_id_val = bid -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+
+              {%- comment -%} For standalone, get the single item {%- endcomment -%}
+              {%- if is_standalone -%}
+                {%- for item in cart.items -%}
+                  {%- assign bid = item.properties._bundle_id -%}
+                  {%- assign item_gk = 'standalone-' | append: item.key -%}
+                  {%- if bid == blank and item_gk == group_key -%}
+                    {%- assign main_item = item -%}
+                    {%- break -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+
+              {%- assign card_main = main_item -%}
+              {%- unless card_main -%}
+                {%- for item in cart.items -%}
+                  {%- assign bid = item.properties._bundle_id -%}
+                  {%- if bid != blank -%}
+                    {%- assign item_gk = bid -%}
+                  {%- else -%}
+                    {%- assign item_gk = 'standalone-' | append: item.key -%}
+                  {%- endif -%}
+                  {%- if item_gk == group_key -%}
+                    {%- assign product_handle_meta = item.product.metafields.custom.product_handle | default: '' | strip -%}
+                    {%- if product_handle_meta == 'chain-custom' and chain_item == nil -%}
+                      {%- assign chain_item = item -%}
+                    {%- endif -%}
+                    {%- if bundle_id_val == '' and bid != blank -%}
+                      {%- assign bundle_id_val = bid -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endunless -%}
+
+              {%- assign show_addons_section = false -%}
+              {%- if card_main and card_main.product.metafields.custom.show_bio_tuning_frequency == true -%}
+                {%- assign show_addons_section = true -%}
+                {%- assign main_product_for_addons = card_main.product -%}
+              {%- endif -%}
+
+              {%- assign card_total = 0 -%}
+              {%- assign card_savings = 0 -%}
+              {%- if bundle_id_val != '' -%}
+                {%- comment -%} Bundle group: sum only items that carry this bundle_id {%- endcomment -%}
+                {%- for item in cart.items -%}
+                  {%- if item.properties._bundle_id == bundle_id_val -%}
+                    {%- assign card_total = card_total | plus: item.final_line_price -%}
+                    {%- assign card_savings = card_savings | plus: item.original_line_price | minus: item.final_line_price -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- else -%}
+                {%- comment -%} Standalone group: sum only the matching standalone line {%- endcomment -%}
+                {%- for item in cart.items -%}
+                  {%- assign bid = item.properties._bundle_id -%}
+                  {%- if bid == blank -%}
+                    {%- assign item_gk = 'standalone-' | append: item.key -%}
+                    {%- if item_gk == group_key -%}
+                      {%- assign card_total = card_total | plus: item.final_line_price -%}
+                      {%- assign card_savings = card_savings | plus: item.original_line_price | minus: item.final_line_price -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+
+              <script>
+                console.debug('Cart grouping debug', {
+                  group_key: '{{ group_key }}',
+                  bundle_id: '{{ bundle_id_val }}',
+                  main_line_key: {%- if main_item -%}'{{ main_item.key }}'{% else %}null{% endif -%},
+                  main_handle: {%- if main_item -%}'{{ main_item.product.handle }}'{% else %}null{% endif -%},
+                  chain_line_key: {%- if chain_item -%}'{{ chain_item.key }}'{% else %}null{% endif -%},
+                  chain_handle: {%- if chain_item -%}'{{ chain_item.product.handle }}'{% else %}null{% endif -%},
+                  chain_bundle_prop: {%- if chain_item and chain_item.properties._bundle_id != blank -%}'{{ chain_item.properties._bundle_id }}'{% else %}null{% endif -%}
+                });
+                try { console.log('Cart grouping debug (log):', { group_key: '{{ group_key }}', bundle_id: '{{ bundle_id_val }}', main_line_key: {%- if main_item -%}'{{ main_item.key }}'{% else %}null{% endif -%}, chain_line_key: {%- if chain_item -%}'{{ chain_item.key }}'{% else %}null{% endif -%} }); } catch(e) {}
+              </script>
+
+              <div class="cart-bundle-card" data-bundle-id="{{ bundle_id_val }}" data-group-key="{{ group_key | escape }}">
+                <button type="button" class="cart-bundle-card__remove" aria-label="Remove bundle" data-remove-bundle>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+
+                <div class="cart-bundle-card__inner" {%- if is_standalone -%}style="display:grid; grid-template-columns: 1fr;"{%- endif -%}>
+                  {%- comment -%} MAIN PRODUCT (bundle pendant only) {%- endcomment -%}
+                  {%- if card_main and is_standalone == false -%}
+                    {%- assign item = card_main -%}
+                    {%- assign product_handle_meta = item.product.metafields.custom.product_handle | default: '' | strip -%}
+                    {%- assign cart_item_image = item.variant.featured_image | default: item.variant.image | default: item.product.featured_image -%}
+                    {%- assign cart_item_image_src = '' -%}
+                    <div class="cart-bundle-block cart-bundle-block--main" id="CartItem-{{ item.index | plus: 1 }}" data-line-key="{{ item.key }}" data-bundle-id="{{ item.properties._bundle_id }}" data-product-handle-metafield="{{ product_handle_meta }}">
+                      <div class="loading-overlay hidden">
+                        <div class="loading-overlay__spinner"><svg aria-hidden="true" focusable="false" role="presentation" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg"><circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle></svg></div>
+                      </div>
+                      <div class="cart-item__error" id="Line-item-error-{{ item.index | plus: 1 }}" role="alert">
+                        <small class="cart-item__error-text"></small>
+                      </div>
+                      <div class="cart-bundle-main">
+                        <div class="cart-bundle-main__media">
+                          {%- if cart_item_image -%}
+                            <a href="{{ item.url }}" class="cart-item__link" aria-hidden="true" tabindex="-1"> </a>
+                            <div class="cart-item__image-container gradient global-media-settings">
+                              <img src="{{ cart_item_image | image_url: width: 300 }}" class="cart-item__image" alt="{{ cart_item_image.alt | escape }}" loading="lazy" width="150" height="150">
+                            </div>
+                          {%- endif -%}
+                        </div>
+                        <div class="cart-bundle-main__details">
+                          <a href="{{ item.url }}" class="cart-bundle-main__title">{{ item.product.title | escape }}</a>
+                          {%- if item.product.has_only_default_variant == false -%}
+                            <p class="cart-bundle-main__specs">
+                              {%- for option in item.options_with_values -%}
+                                {%- if forloop.first -%}{{ option.value }}{%- else -%} · {{ option.value }}{%- endif -%}
+                              {%- endfor -%}
+                              {%- if item.properties['Free Chain'] == true or item.product.metafields.custom.free_chain -%} · Free Chain Included{%- endif -%}
+                            </p>
+                          {%- endif -%}
+                          <ul class="discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
+                            {%- for discount in item.discounts -%}
+                              <li class="discounts__discount">{%- render 'icon-discount' -%}{{ discount.title }}</li>
+                            {%- endfor -%}
+                          </ul>
+                          <div class="cart-bundle-main__qty-price">
+                            <quantity-input class="quantity">
+                              <button class="quantity__button no-js-hidden" name="minus" type="button" aria-label="Decrease">{% render 'icon-minus' %}</button>
+                              <input class="quantity__input" type="number" value="{{ item.quantity }}" min="0" aria-label="Quantity" id="Quantity-{{ item.index | plus: 1 }}" data-index="{{ item.index | plus: 1 }}" data-cart-updates-sync>
+                              <button class="quantity__button no-js-hidden" name="plus" type="button" aria-label="Increase">{% render 'icon-plus' %}</button>
+                            </quantity-input>
+                            <div class="cart-bundle-main__price">
+                              {%- if item.original_line_price != item.final_line_price -%}
+                                <s class="cart-item__old-price">{{ item.original_line_price | money }}</s>
+                                <strong>{{ item.final_line_price | money }}</strong>
+                              {%- else -%}
+                                {{ item.final_line_price | money }}
+                              {%- endif -%}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  {%- endif -%}
+
+                  {%- comment -%} STANDALONE single item (e.g. chain only) {%- endcomment -%}
+                  {%- if is_standalone and card_main -%}
+                    {%- assign item = card_main -%}
+                    {%- assign cart_item_image = item.product.featured_image -%}
+                    {%- assign cart_item_image_src = '' -%}
+                    {%- assign product_handle_meta = item.product.metafields.custom.product_handle | default: '' | strip -%}
+                    {%- if product_handle_meta == 'chain-custom' and metaobjects['swatch_colors']['swatch-colors-u0x6upuz'] -%}
+                      {%- assign swatch = metaobjects['swatch_colors']['swatch-colors-u0x6upuz'] -%}
+                      {%- assign chain_color = '' -%}
+                      {%- for option in item.options_with_values -%}
+                        {%- assign opt_name_lower = option.name | downcase -%}
+                        {%- if opt_name_lower contains 'color' or opt_name_lower contains 'colour' or opt_name_lower contains 'chain' -%}
+                          {%- assign chain_color = option.value | strip -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- if chain_color == '' -%}
+                        {%- assign chain_color = item.variant.title | default: item.variant.option1 | strip -%}
+                      {%- endif -%}
+                      {%- assign chain_color_lower = chain_color | downcase -%}
+                      {%- assign swatch_image = nil -%}
+                      {%- if chain_color_lower contains 'rose' and chain_color_lower contains 'gold' -%}
+                        {%- assign swatch_image = swatch.rose_gold | default: swatch['rose gold'] -%}
+                      {%- elsif chain_color_lower contains 'gold' -%}
+                        {%- assign swatch_image = swatch.gold -%}
+                      {%- elsif chain_color_lower contains 'black' -%}
+                        {%- assign swatch_image = swatch.black -%}
+                      {%- elsif chain_color_lower contains 'plat' -%}
+                        {%- assign swatch_image = swatch.plat -%}
+                      {%- endif -%}
+                      {%- if swatch_image -%}
+                        {%- assign cart_item_image_src = swatch_image.value.url | default: swatch_image.url -%}
+                        {%- assign cart_item_image = swatch_image -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                    <div class="cart-bundle-block cart-bundle-block--standalone" id="CartItem-{{ item.index | plus: 1 }}" data-line-key="{{ item.key }}">
+                      <div class="loading-overlay hidden">
+                        <div class="loading-overlay__spinner"><svg aria-hidden="true" focusable="false" role="presentation" class="spinner" viewBox="0 0 66 66"><circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle></svg></div>
+                      </div>
+                      <div class="cart-item__error" id="Line-item-error-{{ item.index | plus: 1 }}" role="alert">
+                        <small class="cart-item__error-text"></small>
+                      </div>
+                      <div class="cart-bundle-standalone">
+                        <div class="cart-bundle-standalone__media">
+                          {%- if cart_item_image -%}
+                            <div class="cart-item__image-container gradient global-media-settings">
+                              <img src="{% if cart_item_image_src != blank %}{{ cart_item_image_src }}{% else %}{{ cart_item_image | image_url: width: 300 }}{% endif %}" class="cart-item__image" alt="{{ cart_item_image.alt | escape }}" loading="lazy" width="150" height="150">
+                            </div>
+                          {%- endif -%}
+                        </div>
+                        <div class="cart-bundle-standalone__details">
+                          <span class="cart-bundle-standalone__title">{{ item.product.title | escape }}</span>
+                          {%- if item.product.has_only_default_variant == false -%}
+                            {%- for option in item.options_with_values -%}
+                              <p class="cart-bundle-standalone__option"><b>{{ option.name }}:</b> {{ option.value }}</p>
+                            {%- endfor -%}
+                          {%- endif -%}
+                        </div>
+                        <div class="cart-bundle-standalone__qty">
+                          <p class="cart-bundle-standalone__label">QUANTITY</p>
+                          <quantity-input class="quantity">
+                            <button class="quantity__button" name="minus" type="button">{% render 'icon-minus' %}</button>
+                            <input class="quantity__input" type="number" value="{{ item.quantity }}" min="0" id="Quantity-{{ item.index | plus: 1 }}" data-index="{{ item.index | plus: 1 }}" data-cart-updates-sync>
+                            <button class="quantity__button" name="plus" type="button">{% render 'icon-plus' %}</button>
+                          </quantity-input>
+                        </div>
+                        <div class="cart-bundle-standalone__unit">
+                          <p class="cart-bundle-standalone__label">UNIT PRICE</p>
+                          <span>{{ item.final_price | money }}</span>
+                        </div>
+                        <div class="cart-bundle-standalone__total">
+                          <p class="cart-bundle-standalone__label">TOTAL</p>
+                          <strong>{{ item.final_line_price | money }}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  {%- endif -%}
+
+                  {%- comment -%} CHAIN (included) {%- endcomment -%}
+                  {%- if chain_item and is_standalone == false -%}
+                    {%- assign item = chain_item -%}
+                    {%- assign cart_item_image = item.product.featured_image -%}
+                    {%- assign cart_item_image_src = '' -%}
+                    {%- assign swatch = metaobjects['swatch_colors']['swatch-colors-u0x6upuz'] -%}
+                    {%- if swatch -%}
+                      {%- assign chain_color = '' -%}
+                      {%- for option in item.options_with_values -%}
+                        {%- assign opt_name_lower = option.name | downcase -%}
+                        {%- if opt_name_lower contains 'color' or opt_name_lower contains 'colour' or opt_name_lower contains 'chain' -%}
+                          {%- assign chain_color = option.value | strip -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- if chain_color == '' -%}
+                        {%- assign chain_color = item.variant.title | default: item.variant.option1 | strip -%}
+                      {%- endif -%}
+                      {%- assign chain_color_lower = chain_color | downcase -%}
+                      {%- assign swatch_image = nil -%}
+                      {%- if chain_color_lower contains 'rose' and chain_color_lower contains 'gold' -%}
+                        {%- assign swatch_image = swatch.rose_gold | default: swatch['rose gold'] -%}
+                      {%- elsif chain_color_lower contains 'gold' -%}
+                        {%- assign swatch_image = swatch.gold -%}
+                      {%- elsif chain_color_lower contains 'black' -%}
+                        {%- assign swatch_image = swatch.black -%}
+                      {%- elsif chain_color_lower contains 'plat' -%}
+                        {%- assign swatch_image = swatch.plat -%}
+                      {%- endif -%}
+                      {%- if swatch_image -%}
+                        {%- assign cart_item_image_src = swatch_image.value.url | default: swatch_image.url -%}
+                        {%- assign cart_item_image = swatch_image -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                    <div class="cart-bundle-block cart-bundle-block--chain" id="CartItem-{{ item.index | plus: 1 }}" data-line-key="{{ item.key }}">
+                      <div class="cart-bundle-chain">
+                        <div class="cart-bundle-chain__media">
+                          {%- if cart_item_image -%}
+                            <div class="cart-item__image-container gradient global-media-settings">
+                              <img src="{% if cart_item_image_src != blank %}{{ cart_item_image_src }}{% else %}{{ cart_item_image | image_url: width: 300 }}{% endif %}" class="cart-item__image" alt="{{ chain_color | default: cart_item_image.alt | escape }}" loading="lazy" width="150" height="150">
+                            </div>
+                          {%- endif -%}
+                        </div>
+                        <div class="cart-bundle-chain__details">
+                          <span class="cart-bundle-chain__title">Included Chain</span>
+                          <dl class="cart-bundle-chain__props">
+                            {%- for property in item.properties -%}
+                              {%- if property.first != '_bundle_id' and property.last != blank -%}
+                                <div><dt>{{ property.first }}:</dt><dd>{{ property.last }}</dd></div>
+                              {%- endif -%}
+                            {%- endfor -%}
+                            {%- if item.product.has_only_default_variant == false -%}
+                              {%- for option in item.options_with_values -%}
+                                <div><dt>{{ option.name }}:</dt><dd>{{ option.value }}</dd></div>
+                              {%- endfor -%}
+                            {%- endif -%}
+                          </dl>
+                          <div class="cart-bundle-chain__price">
+                            <div class="cart-bundle-chain__original">{{ item.original_line_price | money }}</div>
+                            <span class="cart-bundle-chain__free">Free</span>
+                            <span class="cart-bundle-chain__discount">-{{ item.original_line_price | money }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  {%- endif -%}
+
+                  {%- comment -%} ADD-ONS: engraving only. If added from product page show checked + value; else show + "Engrave your device" opening dialog. {%- endcomment -%}
+                  {%- if show_addons_section -%}
+                    {%- assign engraving_product = null -%}
+                    {%- if main_product_for_addons.metafields.custom.engraving_product_handle != blank -%}
+                      {%- assign engraving_product = all_products[main_product_for_addons.metafields.custom.engraving_product_handle] -%}
+                    {%- endif -%}
+                    {%- unless engraving_product -%}
+                      {%- for p in collections.all.products limit: 250 -%}
+                        {%- if p.id == ENGRAVING_PRODUCT_ID -%}
+                          {%- assign engraving_product = p -%}
+                          {%- break -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    {%- endunless -%}
+
+                    <div class="cart-bundle-block cart-bundle-block--addons" data-bundle-id="{{ bundle_id_val }}" data-addons-bundle>
+                      <div class="cart-bundle-addons__list">
+                        {%- assign engraving_line = nil -%}
+                        {%- for item in cart.items -%}
+                          {%- assign bid = item.properties._bundle_id -%}
+                          {%- if bid != blank -%}{%- assign item_gk = bid -%}{%- else -%}{%- assign item_gk = 'standalone-' | append: item.key -%}{%- endif -%}
+                          {%- if item_gk == group_key and item.product.id == ENGRAVING_PRODUCT_ID -%}
+                            {%- assign engraving_line = item -%}
+                            {%- break -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        {%- if engraving_product -%}
+                          <div class="cart-bundle-addon cart-bundle-addon--engraving" data-addon-type="engraving" data-addon-variant-id="{{ engraving_product.selected_or_first_available_variant.id }}" data-addon-product-id="{{ engraving_product.id }}">
+                            {%- if engraving_line -%}
+                              {%- assign msg_val = engraving_line.properties['Engraving Message'] | default: '' -%}
+                              <div class="cart-bundle-addon__in-cart" id="CartItem-{{ engraving_line.index | plus: 1 }}" data-line-key="{{ engraving_line.key }}">
+                                <div class="cart-bundle-addon__top-row">
+                                  <input type="checkbox" checked class="cart-bundle-addon__checkbox" data-line-key="{{ engraving_line.key }}">
+                                  <div class="cart-bundle-addon__content">
+                                    <span class="cart-bundle-addon__name">{{ engraving_product.title }}</span>
+                                    <div class="cart-bundle-addon__prop-row">
+                                      <button type="button" class="cart-bundle-addon__edit" data-edit-addon data-addon-type="engraving" data-current-value="{{ msg_val | escape }}" data-line-key="{{ engraving_line.key }}" data-variant-id="{{ engraving_product.selected_or_first_available_variant.id }}" data-bundle-id="{{ bundle_id_val }}">Edit</button>
+                                      <p class="cart-bundle-addon__prop">Message: "{{ msg_val }}"</p>
+                                    </div>
+                                  <span class="cart-bundle-addon__price">{{ engraving_line.final_line_price | money }}</span>
+                                  </div>
+                                </div>
+                                <div class="cart-bundle-addon__edit-form cart-bundle-addon__form--hidden" data-edit-form="engraving">
+                                  <label>Message<textarea maxlength="30" data-edit-input="engraving">{{ msg_val | escape }}</textarea></label>
+                                  <span class="cart-bundle-addon__error" data-edit-error style="display:none; color:#e63946;"></span>
+                                  <button type="button" class="button" data-edit-submit="engraving">Save</button>
+                                </div>
+                              </div>
+                            {%- else -%}
+                              <div class="cart-bundle-addon__not-in-cart" data-addon-placeholder="engraving" data-bundle-id="{{ bundle_id_val }}" data-variant-id="{{ engraving_product.selected_or_first_available_variant.id }}" data-product-title="{{ engraving_product.title | escape }}" data-price="{{ engraving_product.selected_or_first_available_variant.price }}">
+                                <button type="button" class="cart-bundle-addon__add-btn" data-engraving-add-btn aria-label="Add engraving">
+                                  <span class="cart-bundle-addon__add-icon">+</span>
+                                  <span class="cart-bundle-addon__add-text">Engrave your device</span>
+                                </button>
+                              </div>
+                            {%- endif -%}
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  {%- endif -%}
+
+                  {%- if show_addons_section and engraving_product -%}
+                    <div class="cart-engraving-dialog cart-engraving-dialog--hidden" data-engraving-dialog role="dialog" aria-modal="true" aria-label="Add engraving" aria-hidden="true">
+                      <div class="cart-engraving-dialog__backdrop" data-engraving-dialog-close></div>
+                      <div class="cart-engraving-dialog__box">
+                        <button type="button" class="cart-engraving-dialog__close" data-engraving-dialog-close aria-label="Close">&times;</button>
+                        <h3 class="cart-engraving-dialog__title">Engrave your device</h3>
+                        <p class="cart-engraving-dialog__hint">Max 30 characters for top and bottom engraving</p>
+                        <textarea class="cart-engraving-dialog__input" maxlength="30" placeholder="Enter your message" data-engraving-dialog-input></textarea>
+                        <span class="cart-engraving-dialog__error" data-engraving-dialog-error style="display:none;"></span>
+                        <button type="button" class="button cart-engraving-dialog__submit" data-engraving-dialog-submit data-bundle-id="{{ bundle_id_val }}" data-variant-id="{{ engraving_product.selected_or_first_available_variant.id }}">Submit</button>
+                      </div>
+                    </div>
+                  {%- endif -%}
+
+                </div>
+                
+                {%- unless is_standalone -%}
+                  <div class="cart-bundle-card__total">
+                    <p class="cart-bundle-card__total-label">TOTAL</p>
+                    <p class="cart-bundle-card__total-amount">{{ card_total | money }}</p>
+                    {%- if card_savings > 0 -%}
+                      <p class="cart-bundle-card__savings">{{ card_savings | money }} saved</p>
+                    {%- endif -%}
+                  </div>
+                {%- endunless -%} 
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <p class="visually-hidden" id="cart-live-region-text" aria-live="polite" role="status"></p>
+    <p class="visually-hidden" id="shopping-cart-line-item-status" aria-live="polite" aria-hidden="true" role="status">{{ 'accessibility.loading' | t }}</p>
+    <div class="new__cart__continue">
+      <a href="{{ routes.collections_url }}/one" class="continue">Continue Shopping</a>
+      <a href="{{ routes.root_url }}cart/clear" class="clear">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2.28178 15.8046C2.20451 15.7274 2.12724 15.5728 2.12724 15.4955V3.90464H1.19996C1.04542 3.90464 0.968146 3.82737 0.813601 3.75009C0.736328 3.67282 0.736328 3.51828 0.736328 3.441C0.736328 3.28646 0.813601 3.20918 0.890874 3.13191C0.968146 2.97737 1.04542 2.90009 1.19996 2.90009H5.0636V0.968275C5.0636 0.81373 5.14087 0.736457 5.21815 0.659184C5.29542 0.581911 5.44996 0.504639 5.52724 0.504639H10.3954C10.55 0.504639 10.6272 0.581911 10.7045 0.659184C10.7818 0.736457 10.8591 0.891002 10.8591 0.968275V2.90009H14.7227C14.8772 2.90009 14.9545 2.97737 15.0318 3.05464C15.1091 3.13191 15.1863 3.28646 15.1863 3.36373C15.1863 3.51828 15.1091 3.59555 15.0318 3.67282C14.9545 3.75009 14.8 3.82737 14.7227 3.82737H13.7181V15.4183C13.7181 15.5728 13.6409 15.6501 13.5636 15.7274C13.4863 15.8046 13.3318 15.8819 13.2545 15.8819H2.66815C2.5136 15.9592 2.35906 15.8819 2.28178 15.8046ZM12.7909 3.90464H3.13178V15.0319H12.7909V3.90464ZM5.9136 6.45464C5.99087 6.53191 6.06815 6.68646 6.06815 6.76373V12.0955C6.06815 12.2501 5.99087 12.3274 5.9136 12.4046C5.83633 12.4819 5.68178 12.5592 5.60451 12.5592C5.52724 12.5592 5.37269 12.4819 5.29542 12.4046C5.21815 12.3274 5.14087 12.1728 5.14087 12.0955V6.76373C5.14087 6.60918 5.21815 6.53191 5.29542 6.45464C5.37269 6.37737 5.52724 6.30009 5.60451 6.30009C5.68178 6.30009 5.75906 6.37737 5.9136 6.45464ZM5.99087 2.90009H9.85451V1.50918H5.99087V2.90009ZM8.30905 6.45464C8.38633 6.53191 8.4636 6.68646 8.4636 6.76373V12.0955C8.4636 12.2501 8.38633 12.3274 8.30905 12.4046C8.23178 12.4819 8.07724 12.5592 7.99996 12.5592C7.92269 12.5592 7.76815 12.4819 7.69087 12.4046C7.6136 12.3274 7.53633 12.1728 7.53633 12.0955V6.76373C7.53633 6.60918 7.6136 6.53191 7.69087 6.45464C7.76815 6.37737 7.92269 6.30009 7.99996 6.30009C8.07724 6.30009 8.23178 6.37737 8.30905 6.45464ZM10.0091 6.45464C10.0863 6.37737 10.2409 6.30009 10.3181 6.30009C10.3954 6.30009 10.55 6.37737 10.6272 6.45464C10.7045 6.53191 10.7818 6.68646 10.7818 6.76373V12.0955C10.7818 12.2501 10.7045 12.3274 10.6272 12.4046C10.55 12.4819 10.3954 12.5592 10.3181 12.5592C10.2409 12.5592 10.0863 12.4819 10.0091 12.4046C9.93178 12.3274 9.85451 12.1728 9.85451 12.0955V6.76373C9.85451 6.68646 9.93178 6.53191 10.0091 6.45464Z" fill="#272A38"/>
+        </svg>
+        Clear Shopping Cart
+      </a>
+    </div>
+
+    <script>
+    (function(){
+      const cartContainer = document.getElementById('main-cart-items');
+      if (!cartContainer) return;
+
+      const sectionId = cartContainer.dataset.id;
+      function refreshCartSection() {
+        try { console.log('DEBUG: refreshCartSection called, sectionId=', sectionId); } catch(e) {}
+        if (!sectionId) { window.location.reload(); return; }
+        fetch('/cart?sections=' + sectionId, { credentials: 'same-origin' })
+          .then(function(r){ return r.json(); })
+          .then(function(data) {
+            var html = data.sections && data.sections[sectionId];
+            if (!html) { window.location.reload(); return; }
+            var wrap = document.createElement('div');
+            wrap.innerHTML = html.trim();
+            var newCartItems = wrap.querySelector('cart-items') || wrap.firstElementChild;
+            var currentCartItems = document.querySelector('cart-items');
+            if (newCartItems && currentCartItems) currentCartItems.replaceWith(newCartItems);
+          })
+          .catch(function() { window.location.reload(); });
+      }
+
+      function ensureBundleIdOnItem(item, fallback) {
+        try {
+          if (!item) return;
+          if (!item.properties) item.properties = {};
+          if (!item.properties['_bundle_id']) {
+            item.properties['_bundle_id'] = fallback || ('bundle_' + Date.now() + '_' + Math.random().toString(36).slice(2,8));
+          }
+        } catch(e) { /* noop */ }
+      }
+
+      function formatMoney(cents) {
+        try {
+          var n = parseInt(cents, 10) || 0;
+          // Shopify cart values are in cents; convert to dollars
+          var value = n / 100;
+          var currency = (window.Shopify && Shopify.currency && Shopify.currency.active) || 'USD';
+          return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency }).format(value);
+        } catch (e) { return '$' + ((cents/100)||0).toFixed(2); }
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function updateCardTotalsFromCart(cartData, bundleId, card) {
+        try {
+          if (!cartData || !cartData.items) return;
+          var sum = 0;
+          var originalSum = 0;
+          for (var i = 0; i < cartData.items.length; i++) {
+            var it = cartData.items[i];
+            if (bundleId) {
+              if (it.properties && ('' + it.properties._bundle_id) === ('' + bundleId)) {
+                sum += (it.final_line_price || it.line_price || 0);
+                originalSum += (it.original_line_price || it.original_price || (it.price || 0));
+              }
+            }
+          }
+          if (!card) return;
+          var totalEl = card.querySelector('.cart-bundle-card__total-amount');
+          if (totalEl) totalEl.textContent = formatMoney(sum);
+          var savingsEl = card.querySelector('.cart-bundle-card__savings');
+          var savings = originalSum - sum;
+          if (savingsEl) {
+            if (savings > 0) {
+              savingsEl.textContent = formatMoney(savings) + ' saved';
+              savingsEl.style.display = '';
+            } else {
+              savingsEl.style.display = 'none';
+            }
+          }
+        } catch (e) { console.error('updateCardTotalsFromCart error', e); }
+      }
+
+      function isInCartItems(el) { return el && (el.closest('cart-items') || el.id === 'main-cart-items'); }
+
+      document.body.addEventListener('change', function(e){
+        if (!isInCartItems(e.target)) return;
+        var el = e.target;
+        if (el && el.hasAttribute && el.hasAttribute('data-cart-updates-sync')) {
+          e.stopImmediatePropagation();
+          var idx = el.getAttribute('data-index');
+          var hidden = document.getElementById('Updates-' + idx);
+          if (hidden) {
+            var val = parseInt(el.value, 10);
+            if (isNaN(val) || val < 0) val = 0;
+            hidden.value = val;
+            hidden.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else if (el.classList && el.classList.contains('cart-bundle-addon__checkbox')) {
+          // handle engraving checkbox deselect (remove addon line)
+          e.stopImmediatePropagation();
+          var checked = !!el.checked;
+          var lineKey = el.dataset.lineKey || (el.closest('.cart-bundle-addon__in-cart') && el.closest('.cart-bundle-addon__in-cart').dataset.lineKey);
+          var card = el.closest('.cart-bundle-card');
+          var bundleId = card && card.dataset && card.dataset.bundleId;
+          if (!lineKey) { refreshCartSection(); return; }
+          if (!checked) {
+            // remove the addon line
+            fetch('/cart/change.js', {
+              method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: lineKey, quantity: 0 })
+            }).then(function(resp){
+              if (resp && resp.ok) {
+                // remove the addon DOM node
+                try { var inCart = el.closest('.cart-bundle-addon__in-cart'); if (inCart) inCart.remove(); } catch(e) {}
+                // refresh totals for this bundle
+                if (bundleId && card) {
+                  fetch('/cart.js', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(cartData){ updateCardTotalsFromCart(cartData, bundleId, card); }).catch(function(){ /* fallback */ refreshCartSection(); });
+                }
+                return;
+              }
+              refreshCartSection();
+            }).catch(function(){ refreshCartSection(); });
+          }
+        }
+      });
+
+      document.body.addEventListener('click', async function(e){
+        if (!isInCartItems(e.target)) return;
+        const removeBtn = e.target.closest('[data-remove-bundle]');
+        if (removeBtn) {
+          e.preventDefault();
+          const card = removeBtn.closest('.cart-bundle-card');
+          if (!card) return;
+          const bundleId = card.dataset.bundleId;
+          const groupKey = (card.dataset.groupKey || '').replace(/\^\^\^/g, '');
+          const isStandalone = (groupKey || '').indexOf('standalone-') === 0;
+          const lineKey = isStandalone ? (groupKey.replace('standalone-', '')) : null;
+
+          try {
+            if (bundleId && !isStandalone) {
+              const cartRes = await fetch('/cart.js', { credentials: 'same-origin' });
+              const cart = await cartRes.json();
+              var bundleIdStr = String(bundleId);
+              var targets = cart.items.filter(function(i) {
+                var bid = i.properties && i.properties._bundle_id;
+                return bid != null && bid !== '' && String(bid) === bundleIdStr;
+              });
+              if (targets.length) {
+                for (var t = targets.length - 1; t >= 0; t--) {
+                  var it = targets[t];
+                  var lineKey = it.key != null ? String(it.key) : '';
+                  if (!lineKey) continue;
+                  var resp = await fetch('/cart/change.js', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: lineKey, quantity: 0 })
+                  });
+                  if (!resp.ok) {
+                    refreshCartSection();
+                    return;
+                  }
+                }
+                // remove the bundle card from the DOM instead of reloading entire cart
+                try { card.remove(); } catch(e) { /* fallback to full refresh */ refreshCartSection(); }
+                return;
+              }
+            }
+            if (lineKey) {
+              const resp = await fetch('/cart/change.js', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: lineKey, quantity: 0 })
+              });
+              if (resp && resp.ok) {
+                try { card.remove(); } catch(e) { refreshCartSection(); }
+                return;
+              } else {
+                refreshCartSection();
+                return;
+              }
+            }
+            refreshCartSection();
+          } catch (err) {
+            console.error('Bundle remove error', err);
+            refreshCartSection();
+          }
+          return;
+        }
+
+        const editAddonBtn = e.target.closest('[data-edit-addon]');
+        if (editAddonBtn) {
+          e.preventDefault();
+          const inCart = editAddonBtn.closest('.cart-bundle-addon__in-cart');
+          const editForm = inCart && inCart.querySelector('[data-edit-form="' + editAddonBtn.dataset.addonType + '"]');
+          if (editForm) {
+            editForm.classList.remove('cart-bundle-addon__form--hidden');
+            editAddonBtn.style.display = 'none';
+            var propEl = inCart.querySelector('.cart-bundle-addon__prop');
+            if (propEl) propEl.style.display = 'none';
+          }
+          return;
+        }
+
+        const editSubmitBtn = e.target.closest('[data-edit-submit]');
+        if (editSubmitBtn) {
+          e.preventDefault();
+          var addonType = editSubmitBtn.dataset.editSubmit;
+          var inCart = editSubmitBtn.closest('.cart-bundle-addon__in-cart');
+          var editForm = inCart.querySelector('[data-edit-form="' + addonType + '"]');
+          var input = editForm && editForm.querySelector('[data-edit-input="' + addonType + '"]');
+          var errorEl = editForm && editForm.querySelector('[data-edit-error]');
+          var lineKey = inCart && inCart.querySelector('[data-edit-addon]') && inCart.querySelector('[data-edit-addon]').dataset.lineKey;
+          var variantId = inCart && inCart.querySelector('[data-edit-addon]') && inCart.querySelector('[data-edit-addon]').dataset.variantId;
+          var bundleId = inCart && inCart.querySelector('[data-edit-addon]') && inCart.querySelector('[data-edit-addon]').dataset.bundleId;
+          var value = (input && (input.value || '').trim()) || '';
+          if (!value) {
+            if (errorEl) { errorEl.textContent = 'This field is required.'; errorEl.style.display = 'block'; }
+            return;
+          }
+          if (errorEl) { errorEl.style.display = 'none'; errorEl.textContent = ''; }
+          editSubmitBtn.disabled = true;
+          fetch('/cart/change.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: lineKey, quantity: 0 }) })
+            .then(function() {
+              var item = { id: parseInt(variantId, 10), quantity: 1, properties: { 'Engraving Message': value } };
+              if (bundleId) item.properties['_bundle_id'] = bundleId;
+              try { ensureBundleIdOnItem(item, bundleId); } catch(e) {}
+              return fetch('/cart/add.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+              if (data.status && data.status !== 200 && data.message) {
+                if (errorEl) { errorEl.textContent = data.message; errorEl.style.display = 'block'; }
+                editSubmitBtn.disabled = false;
+                return;
+              }
+              refreshCartSection();
+            })
+            .catch(function(){ editSubmitBtn.disabled = false; if (errorEl) { errorEl.textContent = 'Something went wrong.'; errorEl.style.display = 'block'; } });
+          return;
+        }
+
+        const addEngravingBtn = e.target.closest('[data-engraving-add-btn]');
+        if (addEngravingBtn) {
+          e.preventDefault();
+          const card = addEngravingBtn.closest('.cart-bundle-card');
+          const dialog = card && card.querySelector('[data-engraving-dialog]');
+          if (dialog) {
+            dialog.classList.remove('cart-engraving-dialog--hidden');
+            dialog.setAttribute('aria-hidden', 'false');
+            var input = dialog.querySelector('[data-engraving-dialog-input]');
+            if (input) { input.value = ''; input.focus(); }
+            var err = dialog.querySelector('[data-engraving-dialog-error]');
+            if (err) { err.style.display = 'none'; err.textContent = ''; }
+          }
+          return;
+        }
+
+        const dialogClose = e.target.closest('[data-engraving-dialog-close]');
+        if (dialogClose) {
+          e.preventDefault();
+          const dialog = dialogClose.closest('[data-engraving-dialog]');
+          if (dialog) {
+            dialog.classList.add('cart-engraving-dialog--hidden');
+            dialog.setAttribute('aria-hidden', 'true');
+          }
+          return;
+        }
+
+        const dialogSubmit = e.target.closest('[data-engraving-dialog-submit]');
+        if (dialogSubmit) {
+          e.preventDefault();
+          const dialog = dialogSubmit.closest('[data-engraving-dialog]');
+          const input = dialog && dialog.querySelector('[data-engraving-dialog-input]');
+          const errorEl = dialog && dialog.querySelector('[data-engraving-dialog-error]');
+          const bundleId = dialogSubmit.dataset.bundleId;
+          const variantId = dialogSubmit.dataset.variantId;
+          var value = (input && (input.value || '').trim()) || '';
+          if (!value) {
+            if (errorEl) { errorEl.textContent = 'Please enter a message.'; errorEl.style.display = 'block'; return; }
+          }
+          if (errorEl) { errorEl.style.display = 'none'; errorEl.textContent = ''; }
+          dialogSubmit.disabled = true;
+          var item = { id: parseInt(variantId, 10), quantity: 1, properties: { 'Engraving Message': value } };
+          if (bundleId) item.properties['_bundle_id'] = bundleId;
+          try { ensureBundleIdOnItem(item, bundleId); } catch(e) {}
+
+          // Add engraving via AJAX and update only the bundle card DOM
+          fetch('/cart/add.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) })
+            .then(function(r){ return r.json(); })
+            .then(function(addData){
+              if (addData.status && addData.status !== 200 && (addData.description || addData.message)) {
+                if (errorEl) { errorEl.textContent = addData.description || addData.message || 'Could not add.'; errorEl.style.display = 'block'; }
+                dialogSubmit.disabled = false;
+                return;
+              }
+
+              // fetch the cart to find the added line and build the in-cart markup
+              fetch('/cart.js', { credentials: 'same-origin' })
+                .then(function(r){ return r.json(); })
+                .then(function(cartData){
+                  try {
+                    var found = null;
+                    for (var i = 0; i < cartData.items.length; i++) {
+                      var it = cartData.items[i];
+                      if (it.properties && it.properties['Engraving Message'] && (it.properties['Engraving Message'] + '') === value && (bundleId ? (it.properties && it.properties._bundle_id && ('' + it.properties._bundle_id) === bundleId) : true)) {
+                        found = it;
+                        break;
+                      }
+                    }
+
+                    var card = dialog.closest('.cart-bundle-card');
+                    if (card) {
+                      var placeholder = card.querySelector('[data-addon-placeholder="engraving"]');
+                      var container = card.querySelector('.cart-bundle-addons__list');
+                        if (found && placeholder) {
+                        var priceVal = found.final_line_price || found.line_price || found.price || 0;
+                        var priceFormatted = formatMoney(priceVal);
+                        var inCart = document.createElement('div');
+                        inCart.className = 'cart-bundle-addon cart-bundle-addon--engraving';
+                        inCart.setAttribute('data-addon-type', 'engraving');
+                        inCart.setAttribute('data-addon-variant-id', found.variant_id || variantId);
+                        inCart.setAttribute('data-addon-product-id', found.product_id || '');
+                        inCart.innerHTML = '' +
+                          '<div class="cart-bundle-addon__in-cart" data-addon-type="engraving" id="CartItem-' + (found.key || '') + '" data-line-key="' + (found.key || '') + '">' +
+                            '<div class="cart-bundle-addon__top-row">' +
+                              '<input type="checkbox" checked class="cart-bundle-addon__checkbox" data-line-key="' + (found.key || '') + '">' +
+                              '<div class="cart-bundle-addon__content">' +
+                                '<span class="cart-bundle-addon__name">' + (found.title || 'Engraving') + '</span>' +
+                                '<div class="cart-bundle-addon__prop-row">' +
+                                  '<button type="button" class="cart-bundle-addon__edit" data-edit-addon data-addon-type="engraving" data-current-value="' + escapeHtml(value) + '" data-line-key="' + (found.key || '') + '" data-variant-id="' + (found.variant_id || variantId) + '" data-bundle-id="' + (bundleId || '') + '">Edit</button>' +
+                                  '<p class="cart-bundle-addon__prop">Message: "' + escapeHtml(value) + '"</p>' +
+                                '</div>' +
+                              '</div>' +
+                            '</div>' +
+                            '<div class="cart-bundle-addon__bottom-row"><span class="cart-bundle-addon__price">' + priceFormatted + '</span></div>' +
+                            '<div class="cart-bundle-addon__edit-form cart-bundle-addon__form--hidden" data-edit-form="engraving">' +
+                              '<label>Message<textarea maxlength="30" data-edit-input="engraving">' + escapeHtml(value) + '</textarea></label>' +
+                              '<span class="cart-bundle-addon__error" data-edit-error style="display:none; color:#e63946;"></span>' +
+                              '<button type="button" class="button" data-edit-submit="engraving">Save</button>' +
+                            '</div>' +
+                          '</div>';
+                        
+                        placeholder.replaceWith(inCart);
+                        try { if (bundleId && card) updateCardTotalsFromCart(cartData, bundleId, card); } catch(e) {}
+                      } else if (container && placeholder) {
+                        // Fallback: show a simplified in-cart block using provided data attributes on placeholder
+                        var pdata = placeholder.dataset || {};
+                        var priceFormatted = formatMoney((addData.final_line_price || addData.line_price || pdata.price || 0));
+                        var fallback = document.createElement('div');
+                        fallback.className = 'cart-bundle-addon cart-bundle-addon--engraving';
+                        fallback.innerHTML = '<div class="cart-bundle-addon__in-cart" data-line-key="' + (addData && addData.key ? addData.key : '') + '">' +
+                          '<div class="cart-bundle-addon__top-row">' +
+                            '<input type="checkbox" checked class="cart-bundle-addon__checkbox" data-line-key="' + (addData && addData.key ? addData.key : '') + '">' +
+                            '<div class="cart-bundle-addon__content">' +
+                              '<span class="cart-bundle-addon__name">' + (pdata.productTitle || 'Engraving') + '</span>' +
+                              '<div class="cart-bundle-addon__prop-row">' +
+                                '<button type="button" class="cart-bundle-addon__edit">Edit</button>' +
+                                '<p class="cart-bundle-addon__prop">Message: "' + escapeHtml(value) + '"</p>' +
+                              '</div>' +
+                            '</div>' +
+                          '</div>' +
+                          '<div class="cart-bundle-addon__bottom-row"><span class="cart-bundle-addon__price">' + priceFormatted + '</span></div>' +
+                        '</div>';
+                        placeholder.replaceWith(fallback);
+                        try { if (bundleId && card) updateCardTotalsFromCart(cartData, bundleId, card); } catch(e) {}
+                      }
+                    }
+                  } catch (e) {
+                    console.error('Error injecting engraving DOM', e);
+                  }
+                })
+                .catch(function(){ /* ignore cart fetch failure, fallback to full refresh */ refreshCartSection(); })
+                .finally(function(){
+                  dialog.classList.add('cart-engraving-dialog--hidden');
+                  dialog.setAttribute('aria-hidden', 'true');
+                  dialogSubmit.disabled = false;
+                });
+            })
+            .catch(function(){
+              if (errorEl) { errorEl.textContent = 'Could not add. Try again.'; errorEl.style.display = 'block'; }
+              dialogSubmit.disabled = false;
+            });
+        }
+      });
+    })();
+    </script>
+  </form>
+</cart-items>
+
+<style>
+  .cart-bundle-standalone__option{font-size: 14px;margin-top: 10px;}
+  .cart-bundle-addon__top-row{ padding: 10px 20px; background: #ece6dd; border-radius: 5px;}
+  .cart-bundle-cards { display: flex; flex-direction: column; gap: 24px; }
+  .cart-bundle-card { position: relative; border: 1px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 20px;}
+  .cart-bundle-card__remove {
+    position: absolute; top: 0px; right: 0px;
+    width: 36px; height: 36px; padding: 0; border: none; background: transparent;
+    color: #c00; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; transition: background 0.2s;
+  }
+  .cart-bundle-card__remove:hover { background: rgba(200,0,0,0.1); }
+  .cart-bundle-card__inner { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 16px; }
+  @media (min-width: 990px) {.cart-bundle-card__inner { grid-template-columns: 2fr 1.5fr 2fr; align-items: start; } }
+  .cart-bundle-block { position: relative; width:95%; }
+  .cart-bundle-main { display: flex; gap: 16px; align-items: flex-start; }
+  .cart-bundle-main__media .cart-item__image-container { max-width: 100px; }
+  .cart-bundle-main__media .cart-item__image { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; }
+  .cart-bundle-main__details { flex: 1; min-width: 0; }
+  .cart-bundle-main__title { font-size: 1.6rem; font-weight: 600; text-decoration: none; color: inherit; display: block; margin-bottom: 4px; }
+  .cart-bundle-main__title:hover { text-decoration: underline; }
+  .cart-bundle-main__specs { font-size: 1.4rem; color: #555; margin: 0 0 6px 0; }
+  .cart-bundle-main__qty-price { display: flex; flex-direction: row; gap: 16px; margin-top: 10px; align-items: center; }
+  .cart-bundle-main__price { font-size: 1.6rem; font-weight: 600; }
+  .cart-bundle-main__price .cart-item__old-price { font-size: 1.4rem; opacity: 0.7; margin-right: 6px; }
+  .cart-bundle-chain { display: flex; gap: 16px; align-items: flex-start; justify-content:center; }
+  .cart-bundle-chain__media .cart-item__image-container { max-width: 100px; border-radius: 8px; }
+  .cart-bundle-chain__media .cart-item__image { width: 100px; height: 100px; object-fit: cover;}
+  .cart-bundle-chain__title { font-size: 1.5rem; font-weight: 600; display: block; margin-bottom: 6px; }
+  .cart-bundle-chain__props { font-size: 1.2rem; color: #555; margin: 0 0 8px 0; }
+  .cart-bundle-chain__props dt, .cart-bundle-chain__props dd { display: inline; margin: 0; }
+  .cart-bundle-chain__props div { margin-bottom: 2px; }
+  .cart-bundle-chain__price { font-size: 1.2rem; display: flex; flex-direction: column;}
+  .cart-bundle-chain__original { opacity: 0.7; margin-right: 8px; font-size: 16px; font-weight: 600;}
+  .cart-bundle-chain__free { color: #0a7c42; font-weight: 600; margin-right: 6px; font-size: 16px; }
+  .cart-bundle-chain__discount {
+    background: #0a7c422b;
+    color: #0a7c42;
+    font-weight: 600;
+    width: fit-content;
+    padding: 3px 5px;
+    border-radius: 5px;
+}
+  .cart-bundle-addons__label { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.05em; color: #666; margin: 0 0 10px 0; }
+  .cart-bundle-addons__list { display: flex; flex-direction: column; gap: 12px; }
+  .cart-bundle-addon__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 4px; }
+  .cart-bundle-addon__top-row { display: flex; gap: 8px; align-items: start; }
+  .cart-bundle-addon__content { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .cart-bundle-addon__prop-row { display: flex; gap: 8px;flex-direction: row-reverse;align-items: center;justify-content: start;}
+  .cart-bundle-addon__bottom-row {margin-top: 8px; }
+  .cart-bundle-addon__checkbox { accent-color: #8b6914; width: 25px !important; height: 25px; cursor: pointer; margin-top:10px !important; margin:0; }
+  .cart-bundle-addon__name { font-size: 1.5rem; font-weight:500; flex: 1; min-width: 0; color: #8a8078;}
+  .cart-bundle-addon__price { font-size: 1.6rem; font-weight: 600; margin-top:8px;}
+  .cart-bundle-addon__prop { font-size: 1.3rem; color: #8a8078; margin:0;}
+  .cart-bundle-addon__edit { font-size: 1.3rem; background: transparent; border: none; color: #8b6914; cursor: pointer; text-decoration: underline; padding: 0; }
+  .cart-bundle-addon__edit:hover { color: #8b6914; }
+  .cart-bundle-addon__form { margin-top: 10px; }
+  .cart-bundle-addon__form--hidden { display: none !important; }
+  .cart-bundle-addon__edit-form { margin-top: 8px; }
+  .cart-bundle-addon__edit-form label { display: block; margin-bottom: 6px; font-size: 1.4rem; }
+  .cart-bundle-addon__edit-form input, .cart-bundle-addon__edit-form textarea { width: 100%; max-width: 280px; padding: 8px 10px; font-size: 1.4rem; border: 1px solid #ccc; border-radius: 6px; }
+  .cart-bundle-addon__form label { display: block; margin-bottom: 6px; font-size: 1.4rem; }
+  .cart-bundle-addon__form input, .cart-bundle-addon__form textarea { width: 100%; max-width: 280px; padding: 8px 10px; font-size: 1.4rem; border: 1px solid #ccc; border-radius: 6px; }
+  .cart-bundle-addon__form textarea { min-height: 60px; resize: vertical; }
+  .cart-bundle-addon__error { font-size: 1.3rem; margin-top: 4px; display: block; }
+  .cart-bundle-addon__add-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 0;
+    font-size: 1.4rem;background:transparent;
+    border-radius: 8px; cursor: pointer; color: #b89060; border:none;
+  }
+  .cart-bundle-addon__add-icon { font-size: 32px;
+    line-height: 24px;
+    width: 24px;
+    background: #b89060;
+    color: #fff;
+    height: 24px;
+    border-radius: 90px; }
+  .cart-bundle-addon__add-text { font-weight: 500; }
+/* Position engraving dialog under the add button inside the bundle card */
+  .cart-bundle-card { position: relative; }
+  .cart-engraving-dialog { position: absolute; z-index: 120; top: 60px; right: 20px; margin-top: 8px; width: 360px; padding: 0; }
+  .cart-engraving-dialog--hidden { display: none !important; }
+  .cart-engraving-dialog__backdrop { position: absolute; inset: 0; background: transparent; cursor: pointer; border-radius: 8px; }
+  .cart-engraving-dialog__box {
+    position: relative; background: #fff; border-radius: 12px; padding: 24px; max-width: 360px; width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+  .cart-engraving-dialog__close {
+    position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; border: none;
+    background: transparent; font-size: 2rem; line-height: 1; cursor: pointer; color: #666;
+  }
+  .cart-engraving-dialog__close:hover { color: #000; }
+  .cart-engraving-dialog__title { font-size: 1.6rem; font-weight: 600; margin: 0 0 8px 0; }
+  .cart-engraving-dialog__hint { font-size: 1.3rem; color: #666; margin: 0 0 12px 0; }
+  .cart-engraving-dialog__input { width: 100%; min-height: 80px; padding: 10px 12px; font-size: 1.4rem; border: 1px solid #ccc; border-radius: 8px; resize: vertical; margin-bottom: 8px; }
+  .cart-engraving-dialog__error { font-size: 1.3rem; color: #e63946; margin-bottom: 8px; display: block; }
+  .cart-engraving-dialog__submit { width: 100%; margin-top: 8px; }
+  .cart-bundle-card__total { padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.08); text-align: right; }
+  .cart-bundle-card__total-label { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.05em; color: #666; margin: 0 0 4px 0; }
+  .cart-bundle-card__total-amount { font-size: 2rem; font-weight: 700; margin: 0; }
+  .cart-bundle-card__savings { font-size: 1.4rem; color: #0a7c42; margin: 4px 0 0 0; }
+  .cart-bundle-standalone { display: flex; width: 100%; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .cart-bundle-standalone__media .cart-item__image-container { max-width: 80px; }
+  .cart-bundle-standalone__media .cart-item__image { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+  .cart-bundle-standalone__details { flex: 1; min-width: 0; }
+  .cart-bundle-standalone__title { font-size: 1.6rem; font-weight: 600; display: block; margin-bottom: 4px; }
+  .cart-bundle-standalone__specs { font-size: 1.4rem; color: #555; margin: 0; }
+  .cart-bundle-standalone__qty, .cart-bundle-standalone__unit, .cart-bundle-standalone__total { min-width: 80px; }
+  .cart-bundle-standalone__label { font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.05em; color: #666; margin: 0 0 6px 0; }
+  .cart-bundle-standalone__total strong { font-size: 1.6rem; }
+  .cart-item__error { display: flex; align-items: flex-start; margin-top: 0.5rem; }
+  .cart-item__error-text { font-size: 1.2rem; }
+  .new__cart__items quantity-input.quantity { border-radius: 8px; background: #fff; border: solid 1px #ece6dd; }
+  .new__cart__items quantity-input .quantity__button { border-radius: 25px 0 0 25px; }
+  .new__cart__items quantity-input .quantity__button:last-of-type { border-radius: 0 25px 25px 0; }
+  .new__cart__continue{ margin: 50px 0 !important;}
+
+  @media only screen and (max-width:800px){
+    .new__cart__items .cart-bundle-card { padding: 15px; }
+    .new__cart__items .cart-bundle-card__remove { top: 10px; right: 10px; }
+    .new__cart__items .cart-bundle-main, .new__cart__items .cart-bundle-chain { flex-direction: column; align-items: center; }
+    .new__cart__items .cart-bundle-card__inner { grid-template-columns: 1fr; }
+      .cart-bundle-block {width:100%; }
+    .new__cart__continue { margin-bottom: 50px; flex-direction: column; gap: 20px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "t:sections.main-cart-items.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}

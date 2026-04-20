@@ -1,0 +1,186 @@
+<section class="satisfaction-guaranteed-section page-width">
+  <div class="header">
+    <h2 class="title">{{ section.settings.title }}</h2>
+    <p class="description">{{ section.settings.description }}</p>
+  </div>
+
+  <div class="icons-container">
+    <div class="icon-item">
+      <img src="{{ section.settings.icon1 | img_url: 'master' }}" alt="Secure Payment">
+      {%- if section.settings.icon1_text != blank -%}
+        <p>{{ section.settings.icon1_text }}</p>
+      {%- endif -%}
+    </div>
+    <div class="icon-item">
+      <img src="{{ section.settings.icon2 | img_url: 'master' }}" alt="Free Returns">
+      {%- if section.settings.icon2_text != blank -%}
+        <p>{{ section.settings.icon2_text }}</p>
+      {%- endif -%}
+    </div>
+    <div class="icon-item">
+      <img src="{{ section.settings.icon3 | img_url: 'master' }}" alt="Satisfaction Guaranteed">
+      {%- if section.settings.icon3_text != blank -%}
+        <p>{{ section.settings.icon3_text }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .satisfaction-guaranteed-section {
+    padding: 40px 20px 170px;
+    text-align: center;
+    background-color: #ffffff;
+  }
+
+  .satisfaction-guaranteed-section .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .satisfaction-guaranteed-section .header {
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .satisfaction-guaranteed-section .title {
+    color: #34241a;
+    text-align: left;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 37.57px;
+    letter-spacing: 2px;
+    text-align: left;
+    max-width: 500px;
+    width: 100%;
+    text-transform: uppercase;
+  }
+
+  .satisfaction-guaranteed-section .description {
+    color: #22201d;
+    margin-top: 10px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 25.83px;
+    letter-spacing: 1px;
+    text-align: left;
+    text-transform: uppercase;
+    max-width: 672px;
+    width: 100%;
+  }
+
+  .satisfaction-guaranteed-section .icons-container {
+    display: flex;
+    justify-content: center;
+    gap: 70px;
+  }
+
+  .satisfaction-guaranteed-section .icon-item {
+    text-align: center;
+    max-width: 150px;
+  }
+
+  .satisfaction-guaranteed-section .icon-item img {
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 10px;
+  }
+
+  .satisfaction-guaranteed-section .icon-item p {
+    font-size: 14px;
+    color: #231f20;
+    font-weight: bold;
+  }
+
+  /* Responsive Styling */
+  @media (max-width: 992px) {
+    .satisfaction-guaranteed-section .icons-container {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .satisfaction-guaranteed-section .icon-item {
+      width: 100px;
+    }
+    .satisfaction-guaranteed-section .header {
+      flex-direction: column;
+    }
+
+    .satisfaction-guaranteed-section .title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 23.48px;
+      letter-spacing: 2px;
+      text-align: left;
+      text-underline-position: from-font;
+      text-decoration-skip-ink: none;
+    }
+    .satisfaction-guaranteed-section .description {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 16.44px;
+      letter-spacing: 1px;
+      text-align: left;
+    }
+    .satisfaction-guaranteed-section {
+      padding: 5px 20px 40px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Satisfaction Guaranteed",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Your Satisfaction Guaranteed"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "We offer a 90-day money-back guarantee. If you're not completely satisfied, return the device for a full refund – no questions asked."
+    },
+    {
+      "type": "image_picker",
+      "id": "icon1",
+      "label": "Icon 1"
+    },
+    {
+      "type": "text",
+      "id": "icon1_text",
+      "label": "Icon 1 Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon2",
+      "label": "Icon 2"
+    },
+    {
+      "type": "text",
+      "id": "icon2_text",
+      "label": "Icon 2 Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon3",
+      "label": "Icon 3"
+    },
+    {
+      "type": "text",
+      "id": "icon3_text",
+      "label": "Icon 3 Text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Satisfaction Guaranteed"
+    }
+  ]
+}
+{% endschema %}

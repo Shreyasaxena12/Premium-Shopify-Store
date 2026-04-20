@@ -1,0 +1,136 @@
+<!-- foundation-studies.liquid -->
+<div class="page-width foundation-studies-section-wrapper">
+  <h2 class="title">{{ section.settings.title }}</h2>
+  <section class="foundation-studies-section">
+    <!-- Text Content -->
+    <div class="content">
+      <p class="subtitle">{{ section.settings.subtitle }}</p>
+      <p class="description">{{ section.settings.description }}</p>
+    </div>
+
+    <!-- Image -->
+    <div class="image-container">
+      <img src="{{ section.settings.image | img_url: 'master' }}" alt="Foundation Studies Image">
+    </div>
+  </section>
+</div>
+
+<style>
+  /* Container styling */
+  .foundation-studies-section-wrapper .title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #231f20; /* Dark brown color */
+    margin-bottom: 15px;
+    max-width: 650px;
+    width: 100%;
+    text-transform: uppercase;
+  }
+  .foundation-studies-section {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #fff; /* Optional background color */
+  }
+
+  .foundation-studies-section .container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: center;
+  }
+
+  /* Text Content */
+  .foundation-studies-section .content {
+    max-width: 550px;
+  }
+
+  .foundation-studies-section .subtitle {
+    font-size: 18px;
+    color: #231f20;
+    margin-bottom: 20px;
+  }
+
+  .foundation-studies-section .description {
+    color: #22201d;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 25.83px;
+    letter-spacing: 1px;
+    text-align: left;
+  }
+
+  /* Image */
+  .foundation-studies-section .image-container img {
+    max-width: 537px;
+    height: 587px;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  /* Responsive Styles */
+  @media (max-width: 768px) {
+    .foundation-studies-section {
+      flex-direction: column-reverse;
+    }
+    .foundation-studies-section .image-container img {
+      height: 375px;
+      width: 100%;
+      object-fit: cover;
+    }
+    .foundation-studies-section-wrapper .title {
+      margin: 40px 0 24px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 23.48px;
+      letter-spacing: 2px;
+    }
+    .foundation-studies-section .description {
+      margin-top: 24px;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 18.78px;
+      letter-spacing: 1px;
+      text-align: left;
+    }
+    .foundation-studies-section .content {
+      margin-bottom: 30px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Foundation Studies",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Building on the Foundation of 11,000+ Studies"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "The One leverages insights from over 11,000 studies on light, sound, and vibration therapies to deliver a proven, effective solution for better well-being. These studies confirm that light and sound therapies improve cellular communication, reduce stress, and promote relaxation – all of which The One Device integrates seamlessly into your life."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Foundation Studies"
+    }
+  ]
+}
+{% endschema %}

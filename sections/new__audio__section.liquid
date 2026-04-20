@@ -1,0 +1,663 @@
+<div class="new__audio">
+  <div class="page-width">
+    <h2 class="new__audio_heading">{{ section.settings.heading }}</h2>
+    <div class="new__audio_content">
+      {{ section.settings.paragraph }}
+    </div>
+    <div class="swiper new_audio_container">
+      <div class="swiper-wrapper">
+        {% for block in section.blocks -%}
+          <div class="swiper-slide">
+            <div class="new_audio_single" style="background-color: {{ block.settings.bg_color }};">
+              <div class="new_audio_heading_container">
+                <div class="new_audio_icon_heading">
+                  <div class="new_audio_icon">
+                    <img src="{{ block.settings.icon | img_url:'master' }}">
+                  </div>
+                  <div class="new_audio_heading">
+                    {{ block.settings.heading }}
+                  </div>
+                </div>
+                <div class="new_audio_content">
+                  {{ block.settings.paragraph }}
+                </div>
+              </div>
+              <div class="new_audio_frqimg">
+                <img src="{{ block.settings.frqimg | img_url:'master' }}">
+              </div>
+              <div class="custom-audio-player">
+                <audio id="audio" type="audio/mpeg" src="{{ block.settings.audio }}"></audio>
+                <div class="audio-timeline">
+                  <span id="current-time" class="audio-current-time">00:00</span>
+                  <div id="timeline" class="timeline-bar">
+                    <div id="progress" class="timeline-progress"></div>
+                  </div>
+                  <span id="total-time" class="audio-total-time">00:00</span>
+                  <div class="audio-controls">
+                    <button id="play-pause-btn" class="play-pause-btn">
+                      <img src="{{ 'start-icon.svg' | asset_url }}" alt="Play" class="play-icon">
+                    </button>
+
+                    <div class="volume-container">
+                      <button id="volume-btn" class="volume-btn">
+                        <img src="{{ 'volume-on-icon.svg' | asset_url }}" alt="Volume" class="volume-icon">
+                      </button>
+                      <div class="slider-volume-container">
+                        <input
+                          type="range"
+                          class="volume-slider"
+                          min="0"
+                          max="1"
+                          step="0.1"
+                          orient="vertical"
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="swiper-button-container">
+      <div class="swiper-button-prev-custom">
+        <img src="{{ 'arrow-sp-left.svg' | asset_url }}" alt="Play" class="play-icon">
+      </div>
+      <div class="swiper-button-next-custom">
+        <img src="{{ 'arrow-sp-right.svg' | asset_url }}" alt="Play" class="play-icon">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  GreenAudioPlayer.init({
+    selector: '.player',
+    stopOthersOnPlay: true,
+  });
+
+  let swiperInstance; // To keep track of the swiper instance
+  const initSwiper = () => {
+    if (window.innerWidth <= 1024) {
+      // Adjust the breakpoint as needed
+      if (!swiperInstance) {
+        // Initialize only if not already initialized
+        swiperInstance = new Swiper('.swiper', {
+          slidesPerView: 1,
+          spaceBetween: 10,
+          navigation: {
+            nextEl: '.swiper-button-next-custom',
+            prevEl: '.swiper-button-prev-custom',
+          },
+          breakpoints: {
+            668: {
+              slidesPerView: 2,
+            },
+            992: {
+              slidesPerView: 3,
+            },
+          },
+        });
+      }
+    } else {
+      if (swiperInstance) {
+        // Destroy the swiper instance on larger screens
+        swiperInstance.destroy(true, true);
+        swiperInstance = null; // Reset the instance
+      }
+    }
+  };
+
+  // Run on page load
+  document.addEventListener('DOMContentLoaded', initSwiper);
+
+  // Run on window resize
+  window.addEventListener('resize', initSwiper);
+
+  const players = document.querySelectorAll('.custom-audio-player');
+
+  players.forEach((player) => {
+    const audio = player.querySelector('audio');
+    const playPauseBtn = player.querySelector('.play-pause-btn');
+    const playPauseIcon = playPauseBtn.querySelector('img');
+    const timelineBar = player.querySelector('.timeline-bar');
+    const timelineProgress = player.querySelector('.timeline-progress');
+    const currentTimeElem = player.querySelector('.audio-current-time');
+    const totalTimeElem = player.querySelector('.audio-total-time');
+    const volumeSlider = player.querySelector('.volume-slider');
+    const volumeBtn = player.querySelector('.volume-btn');
+    const volumeIcon = volumeBtn.querySelector('img');
+    const sliderContainer = player.querySelector('.slider-volume-container');
+
+    // Format time in MM:SS format
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // Update the total time once the metadata is loaded
+    audio.addEventListener('loadedmetadata', () => {
+      totalTimeElem.textContent = formatTime(audio.duration);
+    });
+
+    // Update the current time and progress dynamically
+    audio.addEventListener('timeupdate', () => {
+      const currentTime = audio.currentTime;
+      currentTimeElem.textContent = formatTime(currentTime);
+
+      const progressPercent = (currentTime / audio.duration) * 100;
+      timelineProgress.style.width = `${progressPercent}%`;
+    });
+
+    // Play/Pause functionality
+    playPauseBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        // Pause all other players
+        players.forEach((otherPlayer) => {
+          const otherAudio = otherPlayer.querySelector('audio');
+          const otherPlayPauseIcon = otherPlayer.querySelector('.play-pause-btn img');
+          if (otherAudio !== audio) {
+            otherAudio.pause();
+            if (otherPlayPauseIcon) {
+              otherPlayPauseIcon.src = "{{ 'start-icon.svg' | asset_url }}";
+            }
+          }
+        });
+
+        audio.play();
+        playPauseIcon.src = "{{ 'pause-icon.svg' | asset_url }}"; // Pause icon
+      } else {
+        audio.pause();
+        playPauseIcon.src = "{{ 'start-icon.svg' | asset_url }}"; // Play icon
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      playPauseIcon.src = "{{ 'start-icon.svg' | asset_url }}"; // Reset to play icon
+    });
+
+    // Update the timeline bar when clicked
+    timelineBar.addEventListener('click', (e) => {
+      const rect = timelineBar.getBoundingClientRect();
+      const clickPosition = e.clientX - rect.left;
+      const newTime = (clickPosition / rect.width) * audio.duration;
+      audio.currentTime = newTime;
+    });
+
+    // Volume controls
+    volumeSlider.addEventListener('input', (e) => {
+      audio.volume = e.target.value;
+    });
+
+    volumeBtn.addEventListener('click', () => {
+      if (sliderContainer.classList.contains('open')) {
+        sliderContainer.classList.remove('open');
+        volumeIcon.src = "{{ 'volume-on-icon.svg' | asset_url }}";
+        volumeBtn.style.backgroundColor = '#fff';
+      } else {
+        sliderContainer.classList.add('open');
+        volumeIcon.src = "{{ 'volume-off-icon.svg' | asset_url }}";
+        volumeBtn.style.backgroundColor = '#000';
+      }
+    });
+
+    // Update audio volume and adjust slider gradient
+    volumeSlider.addEventListener('input', (e) => {
+      const volume = e.target.value;
+      audio.volume = volume; // Update audio volume
+      updateSliderBackground(volumeSlider, volume); // Update slider gradient
+    });
+
+    // Function to update the slider background
+    function updateSliderBackground(slider, value) {
+      const percentage = value * 100;
+      slider.style.background = `linear-gradient(to top, #1a1919 0%, #1a1919 ${percentage}%, #f5f5f5 ${percentage}%, #f5f5f5 100%)`;
+    }
+
+    updateSliderBackground(volumeSlider, audio.volume || 0.5);
+
+    document.addEventListener('click', (e) => {
+      const volumeContainer = player.querySelector('.volume-container');
+      if (!volumeContainer.contains(e.target)) {
+        sliderContainer.classList.remove('open');
+        volumeIcon.src = "{{ 'volume-on-icon.svg' | asset_url }}";
+        volumeBtn.style.backgroundColor = '#fff';
+      }
+    });
+  });
+</script>
+<style>
+  .new__audio {
+    background-image: url(" {{ 'Solfeggio.png' | asset_url }}");
+    margin: 70px 0;
+    padding: 70px 0;
+  }
+  h2.new__audio_heading {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 37.57px;
+    letter-spacing: 2px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .new__audio_content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .new__audio_content p {
+    flex: 1;
+    padding: 32px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 18px;
+    text-align: left;
+    margin: 0 auto 40px auto;
+    max-width: 1075px;
+    letter-spacing: 2px;
+  }
+
+  .new_audio_container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+  }
+  .new_audio_icon {
+    height: 48px;
+  }
+  .new_audio_icon img {
+    width: 100%;
+  }
+  .new_audio_single {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #f3f3f3;
+    height: 427px;
+  }
+  .new_audio_icon_heading {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  .new_audio_icon_heading .new_audio_heading {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 29px;
+    margin: 0;
+  }
+  .new_audio_heading_container {
+    padding: 24px 24px 0 24px;
+  }
+  .new_audio_content {
+    margin: 24px 0 0;
+    min-height: 100px;
+  }
+  .new_audio_frqimg {
+    height: 163px;
+  }
+  .new_audio_content p {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 18.78px;
+    letter-spacing: 2px;
+    text-align: left;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+    margin: 0;
+  }
+  .new_audio_frqimg img {
+    width: 100%;
+  }
+  .gap-example.green-audio-player {
+    max-width: 100%;
+    border-radius: 7px;
+    background: #d9d9d9;
+    height: 40px;
+  }
+  .green-audio-player img,
+  .green-audio-player svg {
+    display: block;
+    width: 13px;
+  }
+  .green-audio-player .controls span {
+    cursor: default;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .green-audio-player .holder:nth-child(5),
+  .green-audio-player .controls:nth-child(6),
+  .green-audio-player .volume:nth-child(7) {
+    display: none;
+  }
+  @media only screen and (max-width: 1200px) {
+    .new__audio {
+      margin: 0;
+      padding: 50px 0;
+    }
+    .new_audio_content {
+      margin: 15px 0 15px 0;
+      min-height: auto;
+    }
+    .new_audio_frqimg {
+      height: auto;
+      margin-bottom: 15px;
+    }
+    .gap-example.green-audio-player {
+      width: 100%;
+    }
+  }
+  @media only screen and (max-width: 550px) {
+    h2.new__audio_heading {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 23.48px;
+      letter-spacing: 2px;
+    }
+  }
+
+  /* Container Styling */
+  .custom-audio-player {
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    color: #333;
+  }
+
+  /* Timeline Bar Styling */
+  .audio-timeline {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .audio-current-time,
+  .audio-total-time {
+    position: absolute;
+    font-size: 16px;
+    z-index: 2;
+  }
+
+  .audio-current-time {
+    left: 10px;
+  }
+
+  .audio-total-time {
+    right: 10px;
+  }
+
+  .timeline-bar {
+    flex: 1;
+    height: 84px;
+    background: #ffffff59;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .timeline-progress {
+    display: block !important;
+    height: 100%;
+    background: #bfbab8;
+    transition: width 0.28s linear;
+  }
+
+  /* Audio Controls Styling */
+  .audio-controls {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 600px;
+    height: 100%;
+  }
+
+  .play-pause-btn {
+    width: 60px;
+    height: 60px;
+    background: #fff;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .slider-volume-container {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    height: 120px;
+    width: 20px;
+    background-color: #fff;
+    position: absolute;
+    top: -125%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+  }
+
+  .volume-container {
+    display: inline-block;
+    position: absolute;
+    right: 25%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .volume-btn {
+    background: #fff;
+    border: none;
+    color: white;
+    font-size: 18px;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .volume-slider {
+    width: 5px;
+    height: 100px;
+    appearance: none;
+    background: linear-gradient(to top, #1a1919 0%, #1a1919 50%, #f5f5f5 50%, #f5f5f5 100%);
+    border-radius: 50px;
+    outline: none;
+    position: relative;
+    cursor: pointer;
+    border: none;
+  }
+
+  .volume-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 0;
+    height: 0;
+  }
+
+  .volume-slider::-moz-range-thumb {
+    width: 0;
+    height: 0;
+    border: none;
+  }
+
+  .volume-slider::-ms-thumb {
+    width: 0;
+    height: 0;
+    border: none;
+  }
+
+  .volume-slider::-webkit-slider-runnable-track {
+    background: transparent;
+    border-radius: 50px;
+  }
+
+  .volume-slider::-moz-range-track {
+    background: transparent;
+    border-radius: 50px;
+  }
+
+  .volume-slider::-ms-track {
+    background: transparent;
+    border-color: transparent;
+    color: transparent;
+    border-radius: 50px;
+  }
+
+  .volume-btn:hover,
+  .play-pause-btn:hover {
+    filter: invert(1);
+  }
+  .slider-volume-container.open {
+    display: flex;
+  }
+  .swiper-wrapper {
+    display: flex;
+    position: relative;
+  }
+
+  .swiper-slide {
+    flex: 0 0 auto;
+    width: 100%; /* Full width for mobile */
+  }
+
+  .swiper-button-next-custom,
+  .swiper-button-prev-custom {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    background-color: #f3f3f3;
+    border-radius: 50%;
+    height: 48px;
+    width: 48px;
+    cursor: pointer;
+  }
+
+  .swiper-button-next-custom:hover,
+  .swiper-button-prev-custom:hover {
+    filter: invert(1);
+  }
+
+  .swiper-button-disabled {
+    opacity: 0.5;
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+  .swiper-button-disabled:hover {
+    filter: none;
+  }
+
+  .swiper-button-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 24px;
+    padding: 32px 0 0;
+  }
+
+  @media only screen and (min-width: 1024px) {
+    .swiper-wrapper {
+      all: inherit;
+    }
+    .swiper-button-container {
+      display: none;
+    }
+  }
+
+  @media only screen and (max-width: 768px) {
+    .new__audio_content {
+      flex-direction: column;
+      padding: 25px 0 35px;
+    }
+    .new__audio_content p {
+      padding: 0;
+      margin: 0;
+    }
+  }
+</style>
+{% schema %}
+{
+  "name": "New Audio Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Balance Your Body with Solfeggio Frequencies"
+    },
+    {
+      "type": "richtext",
+      "id": "paragraph",
+      "label": "Paragraph"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Audio",
+      "type": "audio",
+      "settings": [
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Body Color",
+          "default": "#fff"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "14 Hz"
+        },
+        {
+          "type": "richtext",
+          "id": "paragraph",
+          "label": "Paragraph"
+        },
+        {
+          "type": "image_picker",
+          "id": "frqimg",
+          "label": "Frequency Image"
+        },
+        {
+          "type": "text",
+          "id": "audio",
+          "label": "Audio url",
+          "default": "https://cdn.shopify.com/s/files/1/0636/3679/9745/files/mualeem-_AudioTrimmer.com.mp3?v=1663268839",
+          "info": "Please upload audio file in ' Settings > Files ' and paste its url here. "
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "New Audio Section",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

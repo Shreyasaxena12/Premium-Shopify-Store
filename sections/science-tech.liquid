@@ -1,0 +1,368 @@
+<section class="science-based-section page-width">
+  <!-- Section Header -->
+  <div class="section-header">
+    <h2 class="section-title">{{ section.settings.section_title }}</h2>
+    <p class="section-subtitle">{{ section.settings.section_subtitle }}</p>
+  </div>
+
+  <!-- Features Grid (Desktop) -->
+  <div class="features-grid desktop-only" style="--block-count: {{ section.blocks.size }};">
+    {% for block in section.blocks %}
+      <div class="feature-item">
+        <div class="feature-image">
+          <img src="{{ block.settings.feature_image | img_url: 'master' }}" alt="Feature Image {{ forloop.index }}">
+        </div>
+        <div class="feature-content">
+          <div class="feature-number">
+            <p>
+              0{{ forloop.index -}}
+              <span>/0{{ section.blocks.size }}</span>
+            </p>
+          </div>
+          <p class="feature-text">{{ block.settings.feature_text }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Features Slider (Mobile) -->
+  <div class="swiper-container mobile-only">
+    <div class="swiper-wrapper">
+      {% for block in section.blocks %}
+        <div class="swiper-slide">
+          <div class="feature-item">
+            <div class="feature-image">
+              <img
+                src="{{ block.settings.feature_image | img_url: 'master' }}"
+                alt="Feature Image {{ forloop.index }}"
+              >
+            </div>
+            <div class="feature-content">
+              <div class="feature-number">
+                <p>
+                  0{{ forloop.index -}}
+                  <span>/0{{ section.blocks.size }}</span>
+                </p>
+              </div>
+              <p class="feature-text">{{ block.settings.feature_text }}</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Call to Action -->
+  <div class="cta-button">
+    <a href="{{ section.settings.cta_link }}" class="button">{{ section.settings.cta_text }}</a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Science-Based Technology",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Science-Based Technology That Works For You"
+    },
+    {
+      "type": "textarea",
+      "id": "section_subtitle",
+      "label": "Section Subtitle",
+      "default": "The One combines light, sound, and vibration therapies to harmonize your body's natural frequencies. With innovative technology inspired by ancient principles, it works gently yet effectively, offering benefits from the very first use."
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Link"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA Text",
+      "default": "Experience the Difference"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "feature_image",
+          "label": "Feature Image"
+        },
+        {
+          "type": "textarea",
+          "id": "feature_text",
+          "label": "Feature Text",
+          "default": "Emits specific frequencies of light and sound to harmonize your body at the cellular level"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Science-Based Technology"
+    }
+  ]
+}
+{% endschema %}
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.innerWidth <= 992) {
+      // Only initialize on mobile
+      new Swiper('.swiper-container', {
+        loop: true,
+        slidesPerView: 1.3,
+        spaceBetween: 20,
+      });
+    }
+  });
+</script>
+
+<style>
+  /* Default Styles */
+  .features-grid.desktop-only {
+    display: grid;
+  }
+
+  .swiper-container.mobile-only {
+    display: none;
+  }
+  .science-based-section {
+    padding: 50px 20px;
+    background: #fff;
+    text-align: center;
+  }
+
+  .science-based-section .section-header {
+    margin-bottom: 40px;
+    display: flex;
+    flex-direction: row;
+    gap: 60px;
+  }
+
+  .science-based-section .section-title {
+    margin-bottom: 10px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 37.57px;
+    letter-spacing: 2px;
+    text-align: left;
+    flex: 0.8;
+    text-transform: uppercase;
+  }
+
+  .science-based-section .section-subtitle {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 25.83px;
+    letter-spacing: 1px;
+    text-align: left;
+    text-transform: uppercase;
+    flex: 1;
+  }
+
+  .science-based-section .features-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--block-count), 1fr);
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .science-based-section .feature-item {
+    position: relative;
+    text-align: left;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    overflow: hidden;
+    max-width: 426px;
+    height: 531px;
+  }
+  .science-based-section .feature-image {
+    height: 100%;
+  }
+
+  .science-based-section .feature-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.8;
+    object-position: center;
+  }
+
+  .science-based-section .feature-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 30px;
+  }
+
+  .science-based-section .feature-number {
+    font-size: 18px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .science-based-section .feature-number p {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 48.76px;
+    letter-spacing: 2px;
+    text-align: left;
+  }
+  .science-based-section .feature-number p span {
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 24.38px;
+    letter-spacing: 2px;
+    text-align: left;
+  }
+
+  .science-based-section .feature-text {
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 37.57px;
+    letter-spacing: 2px;
+    text-align: left;
+    color: #fff;
+  }
+
+  .science-based-section .cta-button .button {
+    background: #34241a;
+    color: #fff;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.3s;
+    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 572px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 28.18px;
+    letter-spacing: 2px;
+    text-align: left;
+    text-underline-position: from-font;
+    text-decoration-skip-ink: none;
+    padding: 16px 60px;
+  }
+
+  .science-based-section .cta-button .button:hover {
+    background: #444;
+    border: none;
+  }
+
+  .science-based-section .cta-button {
+    background: none !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  @media (max-width: 992px) {
+    .science-based-section .features-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .science-based-section .cta-button {
+      width: 100%;
+      padding: 0;
+      margin-top: 40px;
+    }
+    .science-based-section .cta-button .button {
+      width: 100%;
+      padding: 12px;
+    }
+    .science-based-section .section-header {
+      flex-direction: column;
+    }
+
+    /* Mobile Styles */
+
+    .features-grid.desktop-only {
+      display: none !important;
+    }
+
+    .swiper-container.mobile-only {
+      display: block;
+    }
+
+    .swiper-container {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .swiper-slide {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .science-based-section .cta-button .button {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 18.78px;
+      letter-spacing: 1px;
+      text-align: left;
+      text-underline-position: from-font;
+      text-decoration-skip-ink: none;
+    }
+    .science-based-section .feature-text {
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 28.18px;
+      letter-spacing: 2px;
+      text-align: left;
+      text-underline-position: from-font;
+      text-decoration-skip-ink: none;
+    }
+    .science-based-section .feature-item {
+      height: 341px;
+    }
+    .science-based-section .feature-number p {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 29.26px;
+      letter-spacing: 2px;
+      text-align: left;
+    }
+
+    .science-based-section .feature-number p span {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 17.07px;
+      letter-spacing: 2px;
+      text-align: left;
+    }
+    .science-based-section .section-subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 16.44px;
+      letter-spacing: 1px;
+      text-align: left;
+      text-underline-position: from-font;
+      text-decoration-skip-ink: none;
+    }
+    .science-based-section .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 23.48px;
+      letter-spacing: 2px;
+      text-align: left;
+      text-underline-position: from-font;
+      text-decoration-skip-ink: none;
+    }
+    .science-based-section .section-header {
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+  }
+</style>

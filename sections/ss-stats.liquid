@@ -1,0 +1,1026 @@
+{%- liquid
+  assign padding_horizontal = section.settings.padding_horizontal
+  assign padding_horizontal_mobile = section.settings.padding_horizontal_mobile
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign border_color = section.settings.border_color
+  assign border_thickness = section.settings.border_thickness
+  assign margin_top = section.settings.margin_top
+  assign margin_bottom = section.settings.margin_bottom
+  assign background_color = section.settings.background_color
+  assign background_gradient = section.settings.background_gradient
+  assign content_width = section.settings.content_width
+  assign full_width = section.settings.full_width
+
+  assign stack_mobile = section.settings.stack_mobile
+  assign divider = section.settings.divider
+  assign items_gap = section.settings.items_gap
+  assign items_gap_mobile = section.settings.items_gap_mobile
+
+  assign divider = section.settings.divider
+  assign divider_color = section.settings.divider_color
+  assign number_animation = section.settings.number_animation
+-%}
+
+{%- style -%}
+  .section-{{ section.id }} {
+    border-top: solid {{ border_color }} {{ border_thickness }}px;
+    border-bottom: solid {{ border_color }} {{ border_thickness }}px;
+    margin-top: {{ margin_top | times: 0.75 | round: 0 }}px;
+    margin-bottom: {{ margin_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  .section-{{ section.id }}-settings {
+    margin: 0 auto;
+    padding-top: {{ padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ padding_bottom | times: 0.75 | round: 0 }}px;
+    padding-left: {{ padding_horizontal_mobile }}rem;
+    padding-right: {{ padding_horizontal_mobile }}rem;
+  }
+
+  @media(min-width: 1024px) {
+    .section-{{ section.id }} {
+      margin-top: {{ margin_top }}px;
+      margin-bottom: {{ margin_bottom }}px;
+    }
+    .section-{{ section.id }}-settings {
+      padding-top: {{ padding_top }}px;
+      padding-bottom: {{ padding_bottom }}px;
+      padding-left: {{ padding_horizontal }}rem;
+      padding-right: {{ padding_horizontal }}rem;
+    }
+  }
+{%- endstyle -%}
+
+{% unless full_width %}
+  <style>
+    .section-{{ section.id }}-settings {
+      max-width: {{ content_width }}rem;
+    }
+  </style>
+{% endunless %}
+
+{%- comment -%} Per-block dynamic styles (colors, fonts, sizes) kept intact for settings compatibility {%- endcomment -%}
+{% for block in section.blocks %}
+  <style>
+    {{ block.settings.heading_font | font_face: font_display: 'swap' }}
+    {{ block.settings.sub_heading_font | font_face: font_display: 'swap' }}
+    {{ block.settings.content_font | font_face: font_display: 'swap' }}
+    {{ block.settings.link_font | font_face: font_display: 'swap' }}
+
+    .style-text-subheading-{{ block.id }} {
+      margin: 0;
+      font-size: {{ block.settings.sub_heading_size_mobile }}px;
+      font-weight: {{ block.settings.sub_heading_font.weight | default: 300 }};
+      color: {{ block.settings.sub_heading_color }};
+      line-height: {{ block.settings.sub_heading_height }}%;
+      text-align: {{ block.settings.sub_heading_align }};
+    }
+
+    .style-text-content-{{ block.id }} {
+      margin: 0;
+      margin-top: {{ block.settings.content_mt | times: 0.75 | round: 0 }}px;
+      text-align: {{ block.settings.content_align }};
+    }
+
+    .style-text-content-{{ block.id }} p,
+    .style-text-content-{{ block.id }} a,
+    .style-text-content-{{ block.id }} li {
+      font-size: {{ block.settings.content_size_mobile }}px;
+      color: {{ block.settings.content_color }};
+      line-height: {{ block.settings.content_height }}%;
+      text-decoration: none;
+      transition: all 0.2s ease 0s;
+    }
+
+    @media(min-width: 1024px) {
+      .style-text-subheading-{{ block.id }} {
+        font-size: {{ block.settings.sub_heading_size }}px;
+      }
+      .style-text-content-{{ block.id }} {
+        margin-top: {{ block.settings.content_mt }}px;
+      }
+      .style-text-content-{{ block.id }} p,
+      .style-text-content-{{ block.id }} a,
+      .style-text-content-{{ block.id }} li {
+        font-size: {{ block.settings.content_size }}px;
+      }
+    }
+  </style>
+{% endfor %}
+
+{%- comment -%} ── CUSTOM DESIGN STYLES ── {%- endcomment -%}
+<style>
+  /* ── Layout: stats row ── */
+  .ss-stats-row-{{ section.id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  @media(min-width: 768px) {
+    .ss-stats-row-{{ section.id }} {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+    }
+  }
+
+  /* ── Eyebrow ── */
+  .ss-eyebrow-{{ section.id }} {
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #b08d57;
+    margin-bottom: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .ss-eyebrow-{{ section.id }}::before,
+  .ss-eyebrow-{{ section.id }}::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(176,141,87,0.45));
+  }
+  .ss-eyebrow-{{ section.id }}::before {
+    transform: scaleX(-1);
+  }
+
+  /* ── Single stat block ── */
+  .ss-stat-{{ section.id }} {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 48px;
+    position: relative;
+  }
+
+  /* Vertical divider between stats */
+  @media(min-width: 768px) {
+    .ss-stat-{{ section.id }} + .ss-stat-{{ section.id }}::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 16px;
+      bottom: 16px;
+      width: 1px;
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(176,141,87,0.22) 25%,
+        rgba(176,141,87,0.22) 75%,
+        transparent
+      );
+    }
+  }
+
+  /* ── Number + rings wrapper ── */
+  .ss-num-wrap-{{ section.id }} {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 240px;
+    height: 200px;
+    margin: 0 auto 24px;
+  }
+
+  /* Concentric golden rings */
+  .ss-ring-{{ section.id }} {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  /* static rings (slightly glossy) */
+  .ss-ring-{{ section.id }}.r1 {
+    width: 220px; height: 220px;
+    border: 1px solid rgba(176,141,87,0.10);
+    box-shadow: 0 0 18px rgba(176,141,87,0.04) inset;
+    z-index: 2;
+  }
+  .ss-ring-{{ section.id }}.r2 {
+    width: 178px; height: 178px;
+    border: 1px solid rgba(176,141,87,0.14);
+    box-shadow: 0 0 12px rgba(176,141,87,0.03) inset;
+    z-index: 2;
+  }
+  .ss-ring-{{ section.id }}.r3 {
+    width: 138px; height: 138px;
+    border: 1px solid rgba(176,141,87,0.22);
+    box-shadow: 0 0 8px rgba(176,141,87,0.02) inset;
+    z-index: 2;
+  }
+
+  /* gentle blurred glow behind the rings */
+  .ss-glow-{{ section.id }} {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 156px; height: 156px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(176,141,87,0.24) 0%,
+      rgba(176,141,87,0.10) 25%,
+      rgba(176,141,87,0.04) 45%,
+      transparent 72%
+    );
+    filter: blur(10px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.95;
+  }
+
+  /* animated ripple elements that expand then fade (infinite loop)
+     We add three staggered ripples to produce a slow, water-like ripple effect. */
+  /* Animated rings: use pseudo-element on each ring so the ring itself animates
+     without changing DOM structure. Staggered delays create the ripple effect. */
+  .ss-ring-{{ section.id }} {
+    overflow: visible;
+  }
+  .ss-ring-{{ section.id }}::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 100%; height: 100%;
+    transform: translate(-50%, -50%) scale(1);
+    border-radius: 50%;
+    border: 1px solid rgba(176,141,87,0.18);
+    box-shadow: 0 0 18px rgba(176,141,87,0.06);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 1;
+    animation-name: ss-ring-anim-{{ section.id }};
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-iteration-count: infinite;
+    animation-duration: 4.8s;
+  }
+  .ss-ring-{{ section.id }}.r1::after { animation-delay: 0s; }
+  .ss-ring-{{ section.id }}.r2::after { animation-delay: 1.6s; }
+  .ss-ring-{{ section.id }}.r3::after { animation-delay: 3.2s; }
+
+  @keyframes ss-ring-anim-{{ section.id }} {
+    0% {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.55;
+      border-color: rgba(176,141,87,0.28);
+      box-shadow: 0 0 18px rgba(176,141,87,0.08);
+    }
+    60% {
+      opacity: 0.18;
+      box-shadow: 0 0 24px rgba(176,141,87,0.04);
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(1.55);
+      opacity: 0;
+      border-color: rgba(176,141,87,0.06);
+      box-shadow: 0 0 30px rgba(176,141,87,0.00);
+    }
+  }
+
+  /* (Glow already defined above; removed duplicate to preserve blur + z-index ordering) */
+
+  /* ── The number heading ── */
+  .ss-num-heading-{{ section.id }} {
+    font-size: clamp(72px, 10vw, 120px) !important;
+    font-weight: 300 !important;
+    line-height: 1 !important;
+    letter-spacing: -0.03em !important;
+    color: transparent !important;
+    background: linear-gradient(165deg, #1c1814 15%, #b08d57 65%, #8a6a38 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    position: relative;
+    z-index: 3;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+
+  /* ── Frequency bars ── */
+  .ss-freq-{{ section.id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin-bottom: 18px;
+  }
+  .ss-freq-{{ section.id }} span {
+    display: block;
+    width: 2px;
+    border-radius: 2px;
+    background: #b08d57;
+    opacity: 0.4;
+  }
+  .ss-freq-{{ section.id }} span:nth-child(1) { height:  7px; }
+  .ss-freq-{{ section.id }} span:nth-child(2) { height: 14px; }
+  .ss-freq-{{ section.id }} span:nth-child(3) { height: 21px; }
+  .ss-freq-{{ section.id }} span:nth-child(4) { height: 12px; }
+  .ss-freq-{{ section.id }} span:nth-child(5) { height: 18px; }
+  .ss-freq-{{ section.id }} span:nth-child(6) { height:  9px; }
+  .ss-freq-{{ section.id }} span:nth-child(7) { height: 15px; }
+  .ss-freq-{{ section.id }} span:nth-child(8) { height:  7px; }
+
+  /* ── Sub-heading (description) overrides for design ── */
+  .ss-stat-{{ section.id }} .style-text-subheading-{{ section.id }}-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: #6a5e54;
+    line-height: 1.7;
+    max-width: 210px;
+    margin: 0 auto;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── Entrance animation ── */
+  @keyframes ss-rise-{{ section.id }} {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .ss-stat-{{ section.id }} {
+    animation: ss-rise-{{ section.id }} 0.65s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .ss-stat-{{ section.id }}:nth-child(2) { animation-delay: 0.12s; }
+  .ss-stat-{{ section.id }}:nth-child(3) { animation-delay: 0.22s; }
+</style>
+
+{%- comment -%} ── HTML ── {%- endcomment -%}
+<div
+  class="section-{{ section.id }} style-text-{{ section.id }}"
+  style="background-color:{{ background_color }}; background-image: {{ background_gradient }};"
+>
+  <div class="section-{{ section.id }}-settings">
+
+    {%- comment -%} Optional eyebrow — edit text here or remove the div {%- endcomment -%}
+    <div class="ss-eyebrow-{{ section.id }}">Verified customer results</div>
+
+    <div class="ss-stats-row-{{ section.id }}">
+      {% for block in section.blocks %}
+        <div class="ss-stat-{{ section.id }}" {{ block.shopify_attributes }}>
+
+          {%- comment -%} Number with rings + glow {%- endcomment -%}
+          {% if block.settings.heading != blank %}
+            <div class="ss-num-wrap-{{ section.id }}">
+              <div class="ss-ring-{{ section.id }} r1" aria-hidden="true">&#8203;</div>
+              <div class="ss-ring-{{ section.id }} r2" aria-hidden="true">&#8203;</div>
+              <div class="ss-ring-{{ section.id }} r3" aria-hidden="true">&#8203;</div>
+              <div class="ss-glow-{{ section.id }}" aria-hidden="true">&#8203;</div>
+              <h2
+                id="style-text-animation-numbers-{{ block.id }}"
+                data-duration="{{ block.settings.number_duration | times:1000 | round }}"
+                class="style-text-animation-numbers ss-num-heading-{{ section.id }}"
+              >
+                {{ block.settings.heading }}
+              </h2>
+            </div>
+          {% endif %}
+
+          {%- comment -%} Frequency bars {%- endcomment -%}
+          <div class="ss-freq-{{ section.id }}">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+
+          {%- comment -%} Sub-heading (used as the description) {%- endcomment -%}
+          {% if block.settings.sub_heading != blank %}
+            <p class="style-text-subheading-{{ block.id }}">
+              {{ block.settings.sub_heading }}
+            </p>
+          {% endif %}
+
+          {%- comment -%} Rich content (optional) {%- endcomment -%}
+          {% if block.settings.content != blank %}
+            <div class="style-text-content-{{ block.id }}">
+              {{ block.settings.content }}
+            </div>
+          {% endif %}
+
+          {%- comment -%} Link (optional) {%- endcomment -%}
+          {% if block.settings.link != blank %}
+            <a href="{{ block.settings.link_url }}" class="style-text-link-{{ block.id }}">
+              {{ block.settings.link }}
+            </a>
+          {% endif %}
+
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+{%- comment -%} ── NUMBER COUNTER — unchanged from original ── {%- endcomment -%}
+{% if number_animation %}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const animSection = document.querySelector('.style-text-{{ section.id }}');
+
+      const intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              initStyleText();
+              intersectionObserver.unobserve(entry.target);
+            }
+          });
+        },
+        {
+          root: null,
+          rootMargin: '0px',
+          threshold: 0.5,
+        }
+      );
+
+      if (animSection) {
+        intersectionObserver.observe(animSection);
+      }
+
+      function initStyleText() {
+        const animFields = document.querySelectorAll('.style-text-animation-numbers');
+
+        if (animFields) {
+          animFields.forEach((element) => {
+            let text = element.innerText;
+            let number = parseFloat(text.replace(/[^\d.,-]/g, ''));
+            let prefixText = text.match(/^[^\d.,-]*/)[0];
+            let suffixText = text.match(/[^\d.,-]*$/)[0];
+            const animationDuration = parseInt(element.getAttribute('data-duration'), 10);
+
+            if (!isNaN(number)) {
+              let start = 0;
+              let end = number;
+              const totalFrames = Math.ceil(animationDuration / 16);
+              const step = (end - start) / totalFrames;
+
+              animateValue(element, start, end, step, totalFrames);
+
+              function animateValue(element, start, end, step, totalFrames) {
+                let current = start;
+                let frameCount = 0;
+                const timer = setInterval(() => {
+                  current += step;
+                  frameCount++;
+                  element.innerHTML = prefixText + current.toFixed(countDecimalDigits(end)) + suffixText;
+                  if (frameCount >= totalFrames) {
+                    clearInterval(timer);
+                    element.innerHTML = prefixText + end.toFixed(countDecimalDigits(end)) + suffixText;
+                  }
+                }, 16);
+              }
+
+              function countDecimalDigits(number) {
+                const decimalPart = number.toString().split('.')[1];
+                return decimalPart ? decimalPart.length : 0;
+              }
+            }
+          });
+        }
+      }
+    });
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "SS - Stats",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "number_animation",
+      "label": "Count Up Animation",
+      "info": "Only numbers can be animated.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_mobile",
+      "label": "Stack on Mobile"
+    },
+    {
+      "type": "select",
+      "id": "divider",
+      "label": "Multiple Text Divider",
+      "default": "circle",
+      "options": [
+        { "label": "None",    "value": "none"    },
+        { "label": "Square",  "value": "square"  },
+        { "label": "Circle",  "value": "circle"  },
+        { "label": "Diamond", "value": "diamond" },
+        { "label": "Line",    "value": "line"    }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "items_gap",
+      "min": 0, "max": 100, "step": 2, "unit": "px",
+      "label": "Multiple Text Gap",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "items_gap_mobile",
+      "min": 0, "max": 100, "step": 2, "unit": "px",
+      "label": "Multiple Text Gap - Mobile",
+      "default": 50
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full Width"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "min": 0, "max": 400, "step": 10, "unit": "rem",
+      "label": "Section content width",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "border_thickness",
+      "min": 0, "max": 50, "step": 1, "unit": "px",
+      "label": "Border thickness",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Section Colors"
+    },
+    {
+      "type": "color",
+      "label": "Section background",
+      "id": "background_color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Section background gradient"
+    },
+    {
+      "type": "color",
+      "label": "Border",
+      "id": "border_color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "label": "Divider Color",
+      "id": "divider_color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Section margin (outside)"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "min": 0, "max": 100, "step": 4, "unit": "px",
+      "label": "Margin top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "min": 0, "max": 100, "step": 4, "unit": "px",
+      "label": "Margin bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Section padding (inside)"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0, "max": 100, "step": 4, "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0, "max": 100, "step": 4, "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "min": 0, "max": 30, "step": 1, "unit": "rem",
+      "label": "Padding sides",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal_mobile",
+      "min": 0, "max": 15, "step": 0.5, "unit": "rem",
+      "label": "Padding sides mobile",
+      "default": 1.5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Text Block",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Heading (Number)"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "92%"
+        },
+        {
+          "type": "checkbox",
+          "id": "heading_custom",
+          "label": "Use Custom Font",
+          "default": false
+        },
+        {
+          "type": "font_picker",
+          "id": "heading_font",
+          "label": "Heading Font Family",
+          "default": "assistant_n4"
+        },
+        {
+          "type": "range",
+          "id": "heading_size",
+          "min": 0, "max": 200, "step": 2, "unit": "px",
+          "label": "Heading Size",
+          "default": 120
+        },
+        {
+          "type": "range",
+          "id": "heading_size_mobile",
+          "min": 0, "max": 120, "step": 2, "unit": "px",
+          "label": "Heading Size - Mobile",
+          "default": 60
+        },
+        {
+          "type": "range",
+          "id": "heading_height",
+          "min": 50, "max": 200, "step": 10, "unit": "%",
+          "label": "Heading Line Height",
+          "default": 100
+        },
+        {
+          "type": "select",
+          "id": "heading_align",
+          "label": "Heading Text Align",
+          "default": "center",
+          "options": [
+            { "label": "Center", "value": "center" },
+            { "label": "Left",   "value": "left"   },
+            { "label": "Right",  "value": "right"  }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "heading_style",
+          "label": "Heading Style",
+          "default": "fill",
+          "options": [
+            { "label": "Fill",    "value": "fill"    },
+            { "label": "Outline", "value": "outline" }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "heading_outline_thickness",
+          "min": 0, "max": 10, "step": 1, "unit": "px",
+          "label": "Heading Outline thickness",
+          "default": 1
+        },
+        {
+          "type": "header",
+          "content": "Number Animation"
+        },
+        {
+          "type": "range",
+          "id": "number_duration",
+          "min": 0.4, "max": 5, "step": 0.2, "unit": "s",
+          "label": "Count Up Duration",
+          "default": 3
+        },
+        {
+          "type": "header",
+          "content": "Sub-heading (Description)"
+        },
+        {
+          "type": "text",
+          "id": "sub_heading",
+          "label": "Sub-heading",
+          "default": "of users reported more calm and focus within the first 4 weeks"
+        },
+        {
+          "type": "checkbox",
+          "id": "sub_heading_custom",
+          "label": "Use Custom Font",
+          "default": false
+        },
+        {
+          "type": "font_picker",
+          "id": "sub_heading_font",
+          "label": "Sub-heading Font Family",
+          "default": "assistant_n4"
+        },
+        {
+          "type": "range",
+          "id": "sub_heading_size",
+          "min": 0, "max": 72, "step": 2, "unit": "px",
+          "label": "Sub-heading Size",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "sub_heading_size_mobile",
+          "min": 0, "max": 72, "step": 2, "unit": "px",
+          "label": "Sub-heading Size - Mobile",
+          "default": 14
+        },
+        {
+          "type": "range",
+          "id": "sub_heading_height",
+          "min": 50, "max": 200, "step": 10, "unit": "%",
+          "label": "Sub-heading Line Height",
+          "default": 170
+        },
+        {
+          "type": "select",
+          "id": "sub_heading_align",
+          "label": "Sub-heading Text Align",
+          "default": "center",
+          "options": [
+            { "label": "Center", "value": "center" },
+            { "label": "Left",   "value": "left"   },
+            { "label": "Right",  "value": "right"  }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "sub_heading_mt",
+          "min": 0, "max": 100, "step": 4, "unit": "px",
+          "label": "Sub-heading Margin Top",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content"
+        },
+        {
+          "type": "checkbox",
+          "id": "content_custom",
+          "label": "Use Custom Font",
+          "default": false
+        },
+        {
+          "type": "font_picker",
+          "id": "content_font",
+          "label": "Content Font Family",
+          "default": "assistant_n4"
+        },
+        {
+          "type": "range",
+          "id": "content_size",
+          "min": 0, "max": 72, "step": 2, "unit": "px",
+          "label": "Content Size",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "content_size_mobile",
+          "min": 0, "max": 72, "step": 2, "unit": "px",
+          "label": "Content Size - Mobile",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "content_height",
+          "min": 50, "max": 200, "step": 10, "unit": "%",
+          "label": "Content Line Height",
+          "default": 100
+        },
+        {
+          "type": "select",
+          "id": "content_align",
+          "label": "Content Text Align",
+          "default": "center",
+          "options": [
+            { "label": "Center", "value": "center" },
+            { "label": "Left",   "value": "left"   },
+            { "label": "Right",  "value": "right"  }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "content_mt",
+          "min": 0, "max": 100, "step": 4, "unit": "px",
+          "label": "Content Margin Top",
+          "default": 16
+        },
+        {
+          "type": "header",
+          "content": "Link Settings"
+        },
+        {
+          "type": "text",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link URL"
+        },
+        {
+          "type": "checkbox",
+          "id": "link_custom",
+          "label": "Use Custom Font",
+          "default": false
+        },
+        {
+          "type": "font_picker",
+          "id": "link_font",
+          "label": "Link Font Family",
+          "default": "assistant_n4"
+        },
+        {
+          "type": "range",
+          "id": "link_size",
+          "min": 0, "max": 72, "step": 2, "unit": "px",
+          "label": "Link Size",
+          "default": 18
+        },
+        {
+          "type": "range",
+          "id": "link_size_mobile",
+          "min": 0, "max": 72, "step": 2, "unit": "px",
+          "label": "Link Size - Mobile",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "link_height",
+          "min": 50, "max": 200, "step": 10, "unit": "%",
+          "label": "Link Line Height",
+          "default": 100
+        },
+        {
+          "type": "select",
+          "id": "link_align",
+          "label": "Link Align",
+          "default": "center",
+          "options": [
+            { "label": "Center", "value": "center" },
+            { "label": "Left",   "value": "left"   },
+            { "label": "Right",  "value": "right"  }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "link_style",
+          "label": "Link Style",
+          "default": "button",
+          "options": [
+            { "label": "Button", "value": "button" },
+            { "label": "Text",   "value": "text"   }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "link_thickness",
+          "min": 0, "max": 10, "step": 1, "unit": "px",
+          "label": "Link Border thickness",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "link_padding_horizontal",
+          "min": 0, "max": 40, "step": 4, "unit": "px",
+          "label": "Link Padding Horizontal",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "link_padding_vertical",
+          "min": 0, "max": 40, "step": 4, "unit": "px",
+          "label": "Link Padding Vertical",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "link_radius",
+          "min": 0, "max": 100, "step": 4, "unit": "px",
+          "label": "Link Border Radius",
+          "default": 28
+        },
+        {
+          "type": "range",
+          "id": "link_mt",
+          "min": 0, "max": 100, "step": 4, "unit": "px",
+          "label": "Link Margin Top",
+          "default": 16
+        },
+        {
+          "type": "header",
+          "content": "Block Colors"
+        },
+        {
+          "type": "color",
+          "label": "Heading Color",
+          "id": "heading_color",
+          "default": "#1c1814"
+        },
+        {
+          "type": "color_background",
+          "label": "Heading Gradient Color",
+          "id": "heading_gradient_color",
+          "default": "linear-gradient(165deg, #1c1814 15%, #b08d57 65%, #8a6a38 100%)"
+        },
+        {
+          "type": "color",
+          "label": "Sub-heading Color",
+          "id": "sub_heading_color",
+          "default": "#6a5e54"
+        },
+        {
+          "type": "color",
+          "label": "Content Color",
+          "id": "content_color",
+          "default": "#6a5e54"
+        },
+        {
+          "type": "color",
+          "label": "Link Color",
+          "id": "link_color",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "label": "Link Hover Color",
+          "id": "link_hover_color",
+          "default": "#b08d57"
+        },
+        {
+          "type": "color",
+          "label": "Background Color",
+          "id": "link_bg_color"
+        },
+        {
+          "type": "color",
+          "label": "Background Hover Color",
+          "id": "link_bg_hover_color"
+        },
+        {
+          "type": "color",
+          "label": "Link Border Color",
+          "id": "link_border_color",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "label": "Link Border Hover Color",
+          "id": "link_border_hover_color",
+          "default": "#b08d57"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SS - Stats",
+      "blocks": [
+        { "type": "text" },
+        { "type": "text" }
+      ]
+    }
+  ]
+}
+{% endschema %}

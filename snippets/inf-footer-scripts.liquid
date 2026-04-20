@@ -1,0 +1,82 @@
+<!-- Start Inflektion Click Script -->
+<script src="https://www.inflektionpartnerships.com/scripts/sdk/everflow.js"></script>
+<script>
+EF.click({
+  offer_id: EF.urlParameter('oid'),
+  affiliate_id: EF.urlParameter('utm_source'),
+  transaction_id: EF.urlParameter('infclid'),
+  sub1: EF.urlParameter('sub1'),
+  sub2: EF.urlParameter('sub2'),
+  sub3: EF.urlParameter('sub3'),
+  sub4: EF.urlParameter('sub4'),
+  sub5: EF.urlParameter('sub5'),
+  uid: EF.urlParameter('uid'),
+  source_id: EF.urlParameter('source_id'),
+  creative_id: EF.urlParameter('creative_id'),
+}).then( function(transaction_id) {
+  if (transaction_id) {
+    (async () => {
+      let formData = new URLSearchParams();
+      formData.append('attributes[eftid]', transaction_id);
+      const rawResponse = await fetch('/cart.js', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+        },
+        body: formData
+      });
+    })();
+  }
+});
+</script>
+<script>
+(function(){
+  document.addEventListener('DOMContentLoaded', function () {
+    let fireConversion = function(email) {
+      EF.conversion({
+        offer_id: 72,
+        event_id: 215,
+        email: email,
+        verification_token: 'hoG1lxnDQwmWBrRA0kTw2sx3obcsoX',
+      });
+    }
+
+    const form = document.getElementById('ContactFooter');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        const emailInput = form.querySelector('input[name="contact[email]"]');
+        const email = emailInput?.value || '';
+        if (email) {
+          fireConversion(email);
+        }
+      });
+    }
+
+    let waitForElm=function(e){return new Promise(r=>{if(document.querySelector(e))return r(document.querySelector(e));let t=new MutationObserver(o=>{document.querySelector(e)&&(r(document.querySelector(e)),t.disconnect())});t.observe(document.body,{childList:!0,subtree:!0})})};
+
+    waitForElm('div[id*="mcforms-"]').then(function(elm){
+      const shadowHost = document.querySelector('div[id*="mcforms-"]');
+      const shadowRoot = shadowHost.shadowRoot;
+
+      let waitForElm2=function(e){return new Promise(r=>{if(shadowRoot.querySelector(e))return r(shadowRoot.querySelector(e));let t=new MutationObserver(c=>{shadowRoot.querySelector(e)&&(r(shadowRoot.querySelector(e)),t.disconnect())});t.observe(shadowRoot,{childList:!0,subtree:!0})})};
+
+      waitForElm2('form').then(function(elm2){
+        let mcforms = shadowRoot.querySelectorAll('form');
+        mcforms.forEach(form => {
+          form.addEventListener('submit', function (e) {
+            const emailInput = e.target.querySelector('input[name="email"]');
+            const email = emailInput?.value || '';
+            if (email) {
+              fireConversion(email);
+            }
+          });
+        });
+      });
+
+    });
+
+  });
+})(document);
+</script>
+<!-- End Inflektion Click Script -->

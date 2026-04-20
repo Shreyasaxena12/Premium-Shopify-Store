@@ -1,0 +1,379 @@
+{% schema %}
+{
+  "name": "Table directions",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Color Icon"
+        },
+        {
+          "type": "text",
+          "id": "color",
+          "label": "Color"
+        },
+        {
+          "type": "number",
+          "id": "frequency",
+          "label": "Frequency"
+        },
+        {
+          "type": "textarea",
+          "id": "effect",
+          "label": "Effect"
+        },
+        {
+          "type": "text",
+          "id": "when_to_use",
+          "label": "When to Use"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Table directions"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="frequency-table-wrapper page-width">
+  <!-- Desktop View -->
+  <div class="frequency-table desktop-view">
+    <div class="container">
+      <div class="row font-weight-bold py-2 table-header-directions">
+        <div class="col-1 d-flex align-items-center"><span>Tap</span></div>
+        <div class="col-2 d-flex align-items-center"><span>Color</span></div>
+        <div class="col-2 d-flex align-items-center"><span>Frequency</span></div>
+        <div class="col-4 d-flex align-items-center"><span>Effect</span></div>
+        <div class="col-3 d-flex align-items-center"><span>When to Use</span></div>
+      </div>
+      {% for block in section.blocks %}
+        <div class="row table-row-directions py-2 align-items-center">
+          <!-- Color & Icon -->
+          <div class="col-1 d-flex align-items-center row-item">
+            <p class="index-row-text">{{ forloop.index }}</p>
+          </div>
+          <div class="col-2 d-flex align-items-center row-item">
+            {% if block.settings.icon %}
+              <img
+                src="{{ block.settings.icon | img_url:'master' }}"
+                alt="{{ block.settings.color }}"
+                class="color-icon mr-2"
+              >
+            {% endif %}
+            <p>{{ block.settings.color }}</p>
+          </div>
+          <!-- Frequency -->
+          <div class="col-2 row-item">
+            <p>
+              <strong>{{ block.settings.frequency }}{% if block.settings.frequency %} Hz{% endif %}</strong>
+            </p>
+          </div>
+          <!-- Effect -->
+          <div class="col-4 row-item">
+            <p>{{ block.settings.effect }}</p>
+          </div>
+          <!-- When to Use -->
+          <div class="col-3 row-item">
+            <p>{{ block.settings.when_to_use }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="swiper frequency-slider mobile-view">
+    <div class="swiper-wrapper">
+      {% for block in section.blocks %}
+        <div class="swiper-slide">
+          <div class="frequency-slide">
+            {% comment %}
+              <div class="slide-row">
+                <div class="left-panel"><p>Tap</p></div>
+                <div class="right-panel">
+                  {{ forloop.index }}
+              </div>
+            {% endcomment %}
+            <div class="slide-row">
+              <div class="left-panel"><p>Color</p></div>
+              <div class="right-panel">
+                {% if block.settings.icon %}
+                  <img
+                    src="{{ block.settings.icon | img_url:'master' }}"
+                    alt="{{ block.settings.color }}"
+                    class="color-icon-mobile"
+                  >
+                {% endif %}
+                {{ block.settings.color }}
+              </div>
+            </div>
+            <div class="slide-row">
+              <div class="left-panel"><p>Frequency</p></div>
+              <div class="right-panel">
+                <strong>{{ block.settings.frequency }} Hz</strong>
+              </div>
+            </div>
+            <div class="slide-row">
+              <div class="left-panel"><p>Effect</p></div>
+              <div class="right-panel">{{ block.settings.effect }}</div>
+            </div>
+            <div class="slide-row">
+              <div class="left-panel"><p>When to Use</p></div>
+              <div class="right-panel">{{ block.settings.when_to_use }}</div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <!-- Navigation Buttons -->
+    <div class="swiper-button-container">
+      <div class="swiper-button-prev-custom">
+        <img src="{{ 'arrow-sp-left.svg' | asset_url }}" alt="Play" class="play-icon">
+      </div>
+      <div class="swiper-button-next-custom">
+        <img src="{{ 'arrow-sp-right.svg' | asset_url }}" alt="Play" class="play-icon">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Swiper Styles -->
+<link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css">
+
+<!-- CSS for Custom Styles -->
+<style>
+  .color-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .frequency-slider {
+    display: none;
+  }
+  @media (max-width: 756px) {
+    .desktop-view {
+      display: none;
+    }
+    .mobile-view {
+      display: block;
+    }
+  }
+</style>
+
+<!-- CSS Styles -->
+<style>
+  .table-header-directions {
+    height: 68px;
+    background-color: #34241a;
+    margin: 0 0 16px 0;
+  }
+  .table-header-directions span {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 16.44px;
+    letter-spacing: 1px;
+    text-align: left;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .table-header-directions div:first-child {
+    padding-left: 30px;
+  }
+  .table-row-directions {
+    margin: 10px 0 10px;
+    background-color: #fff;
+    min-height: 68px;
+    height: fit-content;
+  }
+  .table-row-directions div:first-child {
+    padding-left: 30px;
+  }
+
+  .table-row-directions .row-item p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 16.44px;
+    letter-spacing: 0.02em;
+  }
+
+  .table-row-directions .row-item .index-row-text {
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  .frequency-table-wrapper {
+    width: 100%;
+    background-color: #f3f6f9;
+    padding: 26px 16px 6px;
+    margin-top: 60px;
+  }
+
+  .frequency-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .frequency-table th,
+  .frequency-table td {
+    padding: 10px;
+  }
+
+  .frequency-table thead {
+    background-color: #3e2e2e;
+    color: #fff;
+  }
+
+  .frequency-table .color-icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 16px;
+  }
+
+  .frequency-slider {
+    display: none;
+  }
+
+  .frequency-slide {
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+  }
+
+  .frequency-slide .color-icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 10px;
+  }
+
+  .swiper-button-next-custom,
+  .swiper-button-prev-custom {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    background-color: #fff;
+    border-radius: 50%;
+    height: 48px;
+    width: 48px;
+    cursor: pointer;
+  }
+
+  .swiper-button-next-custom:hover,
+  .swiper-button-prev-custom:hover {
+    background-color: #000;
+  }
+  .swiper-button-disabled {
+    opacity: 0.5;
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+  .swiper-button-disabled:hover {
+    filter: none;
+  }
+
+  .swiper-button-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 24px;
+    padding: 32px 0 16px;
+  }
+
+  .frequency-slider {
+    width: 100%;
+  }
+  .frequency-slide {
+    display: flex;
+    background: #fff;
+    padding: 0;
+    flex-direction: column;
+  }
+  .slide-row {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    min-height: 50px;
+  }
+  .left-panel {
+    width: 30%;
+    background: #3e2e2e;
+    color: #fff;
+    padding: 0 12px 0 12px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  .left-panel p {
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 11.74px;
+    letter-spacing: 0.02em;
+    text-align: left;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .right-panel {
+    width: 70%;
+    padding: 20px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 14.09px;
+    letter-spacing: 0.02em;
+    text-align: left;
+  }
+  .color-icon-mobile {
+    width: 26px;
+    height: 26px;
+    margin: 0 8px 4px 0;
+  }
+  /* Responsive Styles */
+  @media (max-width: 756px) {
+    .desktop-view {
+      display: none;
+    }
+
+    .mobile-view {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  let swiperInstance;
+  const initSwiper = () => {
+    if (window.innerWidth <= 756) {
+      if (!swiperInstance) {
+        swiperInstance = new Swiper('.swiper', {
+          slidesPerView: 1,
+          spaceBetween: 10,
+          navigation: {
+            nextEl: '.swiper-button-next-custom',
+            prevEl: '.swiper-button-prev-custom',
+          },
+        });
+      }
+    } else {
+      if (swiperInstance) {
+        // Destroy the swiper instance on larger screens
+        swiperInstance.destroy(true, true);
+        swiperInstance = null; // Reset the instance
+      }
+    }
+  };
+
+  // Run on page load
+  document.addEventListener('DOMContentLoaded', initSwiper);
+</script>

@@ -1,0 +1,111 @@
+<div class="text-image-section">
+  <div class="row text-image-container">
+    {% for block in section.blocks %}
+      <div class="col-lg-4 image-container">
+        <img src="{{ block.settings.image_url | img_url: 'master' }}" alt="{{ block.settings.image_alt }}">
+      </div>
+      <div class="col-lg-8 text-container">
+        <h2>{{ block.settings.heading }}</h2>
+        <p>{{ block.settings.text }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Text with Image Section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "content_block",
+      "name": "Content Block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "What's Inside: Modern Technology with Powerful Crystals"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Lorem ipsum dolor sit amet consectetur. Est vitae pellentesque velit sit vestibulum velit. Sagittis at arcu nunc dui accumsan dis aliquam pharetra."
+        },
+        {
+          "type": "image_picker",
+          "id": "image_url",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image Alt Text",
+          "default": "Crystal Icon"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Text with Image Section"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .text-image-section {
+    margin-bottom: 60px;
+  }
+  .text-image-container,
+  .text-container {
+    min-height: 300px;
+    margin-left: 0;
+  }
+  .image-container {
+    background-color: #f3f3f3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .image-container img {
+    max-width: 128px;
+    height: auto;
+  }
+  .text-container {
+    padding: 24px 0 0 24px;
+  }
+  .text-container h2 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 32px;
+    color: #34241a;
+  }
+
+  .text-container p {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 21px;
+    color: #34241A;
+  }
+
+  @media only screen and (max-width: 950px) {
+    .image-container {
+      background-color: transparent;
+      justify-content: flex-start;
+    }
+    .image-container img {
+      max-width: 64px;
+      height: auto;
+    }
+    .text-container {
+      padding: 8px 0 40px;
+      min-height: fit-content;
+    }
+    .text-image-section {
+      margin: 0;
+    }
+  }
+</style>

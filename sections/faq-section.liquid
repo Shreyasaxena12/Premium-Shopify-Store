@@ -1,0 +1,177 @@
+{% schema %}
+{
+  "name": "FAQ Section",
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Enter your question here"
+        },
+
+        {
+          "type": "html",
+          "id": "answer",
+          "label": "Answer",
+          "default": "Enter the answer here."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ Section"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="faq-section">
+  <h2 class="faq-section-title"><strong>FAQ</strong><span>s</span></h2>
+  <div class="faq-accordion">
+    {% for block in section.blocks %}
+      <div class="faq-item">
+        <button class="faq-question" type="button">
+          {{ block.settings.question }}
+          <span class="faq-icon"><img src="{{ 'plus_icon.svg' | asset_url }}"></span>
+        </button>
+        <div class="faq-answer">
+          <p>{{ block.settings.answer }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .faq-section {
+    max-width: 1096px;
+    margin: 0 auto;
+    padding-top: 32px;
+    padding-bottom: 80px;
+  }
+  .faq-section .faq-section-title {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 37.57px;
+    letter-spacing: 2px;
+    color: #34241a;
+  }
+  .faq-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .faq-question {
+    min-height: 72px;
+    width: 100%;
+    text-align: left;
+    padding: 15px;
+    background: none;
+    border: none;
+    outline: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    background-color: #f3f6f9;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 18.78px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .faq-icon {
+    font-size: 24px;
+    font-weight: 200;
+    transition: transform 0.3s;
+  }
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    background-color: #f3f6f9;
+  }
+  .faq-answer p {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 18.78px;
+    letter-spacing: 0.02em;
+    text-align: left;
+  }
+  .faq-answer ul {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 18.78px;
+    letter-spacing: 0.02em;
+    text-align: left;
+  }
+  .faq-item.open .faq-answer {
+    max-height: fit-content;
+    padding: 10px 15px;
+  }
+  .faq-item.open .faq-icon {
+    transform: rotate(45deg);
+  }
+
+  @media (max-width: 756px) {
+    .faq-section-title strong {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 23.48px;
+      letter-spacing: 2px;
+     
+    }
+
+    .faq-section-title span {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 23.48px;
+      letter-spacing: 2px;
+    }
+    .faq-section {
+      padding: 0 16px 40px;
+    }
+    .faq-question {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 16.44px;
+      letter-spacing: 0.02em;
+      text-align: left;
+      text-underline-position: from-font;
+      text-decoration-skip-ink: none;
+    }
+    .faq-answer p {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 16.78px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const faqItems = document.querySelectorAll('.faq-item');
+
+    faqItems.forEach((item) => {
+      const question = item.querySelector('.faq-question');
+
+      question.addEventListener('click', () => {
+        faqItems.forEach((otherItem) => {
+          if (otherItem !== item) {
+            otherItem.classList.remove('open');
+          }
+        });
+
+        item.classList.toggle('open');
+      });
+    });
+  });
+</script>
